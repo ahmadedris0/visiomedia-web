@@ -20,41 +20,42 @@ export function whatsappUrl(text?: string): string {
 
 export type OpenResult = 'opened' | 'unconfirmed'
 
+/** True only for a real, still-open window (not null, not a stub object some wrappers return). */
+function isOpenWindow(win: unknown): win is Window {
+  return (
+    typeof win === 'object' &&
+    win !== null &&
+    typeof (win as Window).focus === 'function' &&
+    (win as Window).closed === false
+  )
+}
+
 /**
- * Opens WhatsApp in a new tab and reports whether that could be confirmed.
+ * Opens WhatsApp in a new tab with one `window.open` call and reports whether that
+ * could be confirmed. Exactly one attempt per user action, so a visitor never gets
+ * two tabs:
  *
- * 1. `window.open` returns the new window when it really opened: 'opened'.
- * 2. If it returns null or throws (pop-up blocker, or a sandboxed frame that refuses
- *    `window.open`), fall back to clicking a temporary `<a target=_blank>`, which
- *    sandboxed frames such as the claude.ai preview still allow. That click cannot
- *    be confirmed, so the result is 'unconfirmed' and the caller should keep the
- *    user's message and show a link they can tap themselves.
+ * - `window.open` returns a real, open window: 'opened'.
+ * - It returns null, a non-window value, or throws (pop-up blocker, or a sandboxed
+ *   frame without allow-popups): 'unconfirmed'. Nothing else is tried automatically
+ *   (a second, scripted link click could open a duplicate tab when `window.open` did
+ *   open one but returned null). The caller keeps the message and shows a visible
+ *   `<a target="_blank">` the visitor taps; a real tap on a link still works in
+ *   sandboxed frames such as the claude.ai preview.
  */
 export function openWhatsApp(url: string): OpenResult {
+  let win: unknown = null
   try {
-    const win = window.open(url, '_blank')
-    if (win) {
-      // Equivalent of rel="noopener noreferrer" for a window we opened ourselves.
-      try {
-        win.opener = null
-      } catch {
-        /* cross-origin already: nothing to clear */
-      }
-      return 'opened'
-    }
+    win = window.open(url, '_blank')
   } catch {
-    /* refused: fall through to the link click */
+    return 'unconfirmed'
   }
+  if (!isOpenWindow(win)) return 'unconfirmed'
+  // Equivalent of rel="noopener noreferrer" for a window we opened ourselves.
   try {
-    const a = document.createElement('a')
-    a.href = url
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    win.opener = null
   } catch {
-    /* ignore: the caller shows a visible link */
+    /* cross-origin already: nothing to clear */
   }
-  return 'unconfirmed'
+  return 'opened'
 }

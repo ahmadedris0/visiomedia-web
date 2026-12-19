@@ -35,6 +35,7 @@ export function Contact() {
   const [submitted, setSubmitted] = useState(false)
   const [toast, setToast] = useState<{ text: string; tone: 'success' | 'info' } | null>(null)
   // Set when WhatsApp could not be confirmed open: show a link the user can tap, keep their message.
+  // The site never opens a second tab by itself (see openWhatsApp); the visitor's tap does.
   const [needsManualOpen, setNeedsManualOpen] = useState(false)
   const refs = {
     name: useRef<HTMLInputElement>(null),
@@ -46,7 +47,10 @@ export function Contact() {
   const update = (field: FieldName, value: string) => {
     const next = { ...values, [field]: value }
     setValues(next)
-    if (submitted) setErrors(validate(next))
+    const errs = validate(next)
+    if (submitted) setErrors(errs)
+    // Once the fields become invalid (e.g. cleared), drop the tap-to-open link until the next send.
+    if (Object.keys(errs).length > 0) setNeedsManualOpen(false)
   }
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -66,7 +70,7 @@ export function Contact() {
       setValues(initial)
       setSubmitted(false)
     } else {
-      setToast({ text: "We couldn't confirm WhatsApp opened. Your message is kept: use the button below.", tone: 'info' })
+      setToast({ text: "If WhatsApp didn't open, tap the button below. Your message is kept.", tone: 'info' })
       setNeedsManualOpen(true)
     }
   }
@@ -75,6 +79,7 @@ export function Contact() {
   const errId = (f: FieldName) => `${uid}-${f}-error`
   const countId = `${uid}-message-count`
   const describedBy = (f: FieldName, ...extra: string[]) => [errors[f] ? errId(f) : '', ...extra].filter(Boolean).join(' ') || undefined
+  // The tap-to-open link always carries the current (valid) fields.
   const manualUrl = needsManualOpen ? whatsappUrl(buildInquiryText(values)) : null
 
   return (
