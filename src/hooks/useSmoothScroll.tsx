@@ -75,7 +75,11 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       const id = hash.slice(1)
       if (id !== '' && id !== 'top' && !target) return
       e.preventDefault()
-      // Lenis already honours CSS scroll-padding-top (set in index.css) for the fixed nav.
+      // Lenis computes an element target from its own scroll position, which lags the page by
+      // a frame after a native scroll (e.g. the browser scrolling a just-focused link into
+      // view). Sync it with the real position and page height first, or a quick click/Enter
+      // lands hundreds of pixels off. Lenis honours CSS scroll-padding-top for the fixed nav.
+      instance.resize()
       instance.scrollTo(target ?? 0, { duration: 1.4, force: true })
       const nextHash = target ? `#${target.id}` : '#top'
       if (window.location.hash !== nextHash) history.pushState(null, '', nextHash)
@@ -84,6 +88,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
     // Back/forward between in-page hashes: scroll to the entry's target.
     const onPop = () => {
+      instance.resize()
       instance.scrollTo(hashTarget(window.location.hash) ?? 0, { duration: 1.1, force: true })
     }
 
