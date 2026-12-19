@@ -52,7 +52,6 @@ function WorkCard({ item, index, horizontal }: { item: WorkItem; index: number; 
       target="_blank"
       rel="noopener noreferrer"
       data-cursor="view"
-      aria-label={`${item.title}, ${item.category}. View on Instagram (opens in a new tab)`}
       className={`group relative block shrink-0 overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-ink-3 ${size} ${
         horizontal && portrait ? 'self-end' : ''
       }`}
@@ -63,7 +62,10 @@ function WorkCard({ item, index, horizontal }: { item: WorkItem; index: number; 
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" aria-hidden="true" />
       {/* Film frame details */}
       <div className="absolute inset-x-5 top-5 flex items-center justify-between text-[0.65rem] uppercase tracking-[0.25em] text-white/70">
-        <span className="rounded-full border border-white/20 bg-black/30 px-3 py-1 backdrop-blur-sm">{item.category}</span>
+        <span className="rounded-full border border-white/20 bg-black/30 px-3 py-1 backdrop-blur-sm">
+          {item.category}
+          <span className="sr-only">: </span>
+        </span>
         <span className="font-mono tabular-nums" aria-hidden="true">
           {String(index + 1).padStart(2, '0')}
         </span>
@@ -71,7 +73,9 @@ function WorkCard({ item, index, horizontal }: { item: WorkItem; index: number; 
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div>
           <p className="font-display text-2xl font-bold text-white md:text-3xl">{item.title}</p>
-          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/60">View on Instagram</p>
+          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/60">
+            <span className="sr-only">. </span>View on Instagram<span className="sr-only"> (opens in a new tab)</span>
+          </p>
         </div>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-transform duration-500 group-hover:rotate-45">
           <ArrowUpRight className="size-5" aria-hidden="true" />

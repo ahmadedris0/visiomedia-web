@@ -3,7 +3,8 @@ import { useRef } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/useMediaQuery'
 
 function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.14, 1])
+  // Floor of 0.5 keeps unlit words above 4.5:1 on the dark background (WCAG AA).
+  const opacity = useTransform(progress, range, [0.5, 1])
   return (
     <motion.span style={{ opacity }} className="inline">
       {children}{' '}
@@ -20,7 +21,7 @@ interface ScrollTextProps {
 export function ScrollText({ text, className }: ScrollTextProps) {
   const ref = useRef<HTMLParagraphElement>(null)
   const reduced = usePrefersReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 45%'] })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 60%'] })
   const words = text.split(' ')
 
   if (reduced) return <p className={className}>{text}</p>
