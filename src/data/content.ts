@@ -35,6 +35,9 @@ export const contact = {
 // TODO: paste the showreel URL here once it is published.
 export const SHOWREEL_URL = ''
 
+/** Small label on the showreel card. */
+export const showreelLabel = 'Showreel'
+
 export const site = {
   name: 'VisioMedia Production',
   shortName: 'VisioMedia',
@@ -78,7 +81,7 @@ export const sections = {
     index: '02',
     label: 'Work',
     title: 'Selected work.',
-    intro: 'A glimpse of what we make. Scroll through, then see more on our Instagram.',
+    intro: 'A glimpse of what we make. Swipe through, then see more on our Instagram.',
   },
   process: {
     index: '03',
@@ -87,7 +90,7 @@ export const sections = {
     intro: 'A clear, collaborative path from the first conversation to the files on your screen.',
   },
   about: { index: '04', label: 'About', title: 'A production house built around the eye.' },
-  contact: { index: '05', label: 'Contact', title: 'Your Zero to Hero journey starts now.' },
+  contact: { index: '05', label: 'Contact', title: "Let's make it happen." },
 } satisfies Record<SectionId, SectionCopy>
 
 export const brandsHeading = "Brands we've worked with"
@@ -96,7 +99,8 @@ export const brandsHeading = "Brands we've worked with"
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 export const hero = {
-  eyebrow: `${site.descriptor} · ${contact.location}`,
+  /** Rendered as two groups; the separator is hidden when they wrap onto two lines (mobile). */
+  eyebrow: [site.descriptor, contact.location],
   /** Each entry renders on its own line; `accent` words are set in red italic. */
   titleLines: [
     [{ text: 'Your' }, { text: 'Zero' }],
@@ -203,7 +207,6 @@ export interface WorkItem {
   /** Placeholder gradient; TODO: swap for a real thumbnail via `image`. */
   palette: readonly [string, string, string]
   image?: string
-  orientation: 'landscape' | 'portrait'
 }
 
 // TODO: replace placeholders (titles, links, gradients) with real projects and thumbnails.
@@ -213,42 +216,36 @@ export const work: readonly WorkItem[] = [
     title: 'Mascara spot',
     href: contact.instagramUrl,
     palette: ['#3b0a0a', '#d83631', '#120303'],
-    orientation: 'landscape',
   },
   {
     category: 'Jewelry',
     title: 'Jewelry film',
     href: contact.instagramUrl,
     palette: ['#1d1a14', '#b89b62', '#070605'],
-    orientation: 'portrait',
   },
   {
     category: 'Arabic Series',
     title: 'Arabic-language series',
     href: contact.instagramUrl,
     palette: ['#0c1420', '#3d5a80', '#04070b'],
-    orientation: 'landscape',
   },
   {
     category: 'Product Commercial',
     title: 'Product spot',
     href: contact.instagramUrl,
     palette: ['#18121e', '#8a5cf6', '#06040a'],
-    orientation: 'portrait',
   },
   {
     category: 'Brows & Makeup',
     title: 'Brow & makeup campaign',
     href: contact.instagramUrl,
     palette: ['#2a1210', '#e08a6a', '#0b0504'],
-    orientation: 'landscape',
   },
   {
     category: 'Social / Reels',
     title: 'Social reels',
     href: contact.instagramUrl,
     palette: ['#0f1a14', '#3fae7a', '#040806'],
-    orientation: 'portrait',
   },
 ]
 
@@ -316,8 +313,9 @@ export const about = {
 /* Contact section                                                     */
 /* ------------------------------------------------------------------ */
 export const contactSection = {
-  title: 'Your Zero to Hero journey starts now.',
-  body: 'Tell us about your project, timeline and budget. The form opens WhatsApp with your message ready to send.',
+  // Placeholder copy written by Claude; the owner may rewrite it.
+  title: "Let's make it happen.",
+  body: 'Tell us about your project, timeline and budget, and we will take it from there.',
   projectTypes: [
     'Beauty / Product Commercial',
     'Brand Film',

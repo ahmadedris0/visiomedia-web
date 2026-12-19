@@ -29,15 +29,15 @@ export function About() {
         <SectionHeader {...sections.about} id="about-title" />
         <ScrollText
           text={about.body}
-          className="mt-12 max-w-5xl font-display text-[clamp(1.6rem,3.4vw,3.2rem)] font-bold leading-[1.15] tracking-[-0.02em] text-bone md:mt-16"
+          className="mt-12 max-w-5xl font-display text-[clamp(1.6rem,3.4vw,3.2rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-bone md:mt-16"
         />
 
         <ul className="mt-20 grid gap-px overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.08] md:mt-28 md:grid-cols-3">
           {about.values.map((v, i) => (
             <li key={v.title} className="bg-ink-2">
               <Reveal delay={i * 0.1} className="flex h-full flex-col gap-4 p-8 md:p-10">
-                <span className="font-mono text-xs text-red tabular-nums">0{i + 1}</span>
-                <h3 className="font-display text-2xl font-bold text-bone">{v.title}</h3>
+                <span className="font-mono text-xs text-red-soft tabular-nums">0{i + 1}</span>
+                <h3 className="font-display text-2xl font-semibold tracking-[-0.025em] text-bone">{v.title}</h3>
                 <p className="text-bone/60">{v.description}</p>
               </Reveal>
             </li>

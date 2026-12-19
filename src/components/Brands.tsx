@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react'
 import { brands, brandsHeading, type Brand } from '../data/content'
+import { loadBrandFonts } from '../lib/brandFonts'
 import { Marquee } from './ui/Marquee'
 import { Reveal } from './ui/Reveal'
 
@@ -16,25 +18,54 @@ function Wordmark({ brand }: { brand: Brand }) {
     <li
       lang={brand.lang}
       dir={brand.lang === 'ar' ? 'rtl' : undefined}
-      className={`flex items-baseline gap-2 whitespace-nowrap px-10 text-3xl text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
+      className={`whitespace-nowrap px-10 text-3xl motion-reduce:px-5 md:motion-reduce:px-8 text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
     >
       {brand.name}
-      {brand.sub && <span className="text-[0.45em] font-normal not-italic uppercase tracking-[0.3em] text-mute">{brand.sub}</span>}
+      {/* Inline flow with a real space, so the text reads "Nawal Beirut", not "NawalBeirut". */}
+      {brand.sub && (
+        <>
+          {' '}
+          <span className="text-[0.45em] font-normal not-italic uppercase tracking-[0.3em] text-mute">{brand.sub}</span>
+        </>
+      )}
     </li>
   )
 }
 
 export function Brands() {
+  const ref = useRef<HTMLElement>(null)
+  // Fetch the brand fonts (serif + Arabic) only when the strip is about to scroll into view.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          loadBrandFonts()
+          io.disconnect()
+        }
+      },
+      { rootMargin: '800px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <section aria-labelledby="brands-title" className="relative overflow-hidden border-y border-white/[0.06] bg-ink py-16 md:py-24">
+    <section ref={ref} aria-labelledby="brands-title" className="relative overflow-hidden border-y border-white/[0.06] bg-ink py-16 md:py-24">
       <Reveal className="shell mb-10 flex items-center gap-6">
         <h2 id="brands-title" className="eyebrow shrink-0">
           {brandsHeading}
         </h2>
         <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
       </Reveal>
-      <div className="relative [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-        <Marquee duration={30}>
+      <div className="relative">
+        <Marquee
+          duration={30}
+          controlLabel="brand names"
+          trackClassName="[mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+          staticClassName="shell justify-center [&>ul]:gap-y-6 md:[&>ul]:gap-y-10"
+        >
           <ul className="flex items-center">
             {brands.map((b) => (
               <Wordmark key={b.name} brand={b} />

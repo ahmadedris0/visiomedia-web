@@ -3,19 +3,31 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { contact, navItems } from '../data/content'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useFocusTrap } from '../hooks/useFocusTrap'
-import { useScrollLock } from '../hooks/useSmoothScroll'
+import { useScrollLock } from '../hooks/useLenis'
 import { useScrollDirection } from '../hooks/useScrollDirection'
-import { whatsappUrl } from '../lib/whatsapp'
-import { InstagramIcon, WhatsAppIcon } from './ui/Icons'
+import { InstagramIcon } from './ui/Icons'
 import { Magnetic } from './ui/Magnetic'
 
 const ease = [0.22, 1, 0.36, 1] as const
+const base = import.meta.env.BASE_URL
+
+/** Nav wordmark: 348px-wide WebP (about 2x its display size) with a PNG fallback. */
+function Logo({ className }: { className: string }) {
+  return (
+    <picture>
+      <source srcSet={`${base}logo-nav.webp`} type="image/webp" />
+      <img src={`${base}logo-nav.png`} alt="" width={348} height={86} className={className} />
+    </picture>
+  )
+}
 const sectionIds = navItems.map((n) => n.id)
 
 export function Nav() {
   const { hidden, scrolled } = useScrollDirection()
   const active = useActiveSection(sectionIds)
   const [open, setOpen] = useState(false)
+  // Keep the bar on screen while a keyboard user is inside it, even after scrolling down.
+  const [focusWithin, setFocusWithin] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
@@ -31,7 +43,7 @@ export function Nav() {
     return () => mql.removeEventListener('change', onChange)
   }, [])
 
-  const showBar = !hidden || open
+  const showBar = !hidden || open || focusWithin
 
   return (
     <>
@@ -47,6 +59,10 @@ export function Nav() {
         initial={false}
         animate={{ y: showBar ? 0 : '-110%' }}
         transition={{ duration: 0.5, ease }}
+        onFocus={() => setFocusWithin(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false)
+        }}
       >
         <div
           className={`transition-[background-color,border-color] duration-500 ${
@@ -54,8 +70,8 @@ export function Nav() {
           }`}
         >
           <div className="shell flex h-[72px] items-center justify-between gap-6">
-            <a href="#top" className="relative z-[2] block shrink-0 rounded-md" aria-label="VisioMedia Production, back to top">
-              <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto md:h-9" />
+            <a href="#top" className="relative z-[2] flex min-h-11 shrink-0 items-center rounded-md" aria-label="VisioMedia Production, back to top">
+              <Logo className="h-8 w-auto md:h-9" />
             </a>
 
             <nav aria-label="Primary" className="hidden lg:block">
@@ -74,7 +90,7 @@ export function Nav() {
                       <a
                         href={`#${item.id}`}
                         aria-current={isActive ? 'location' : undefined}
-                        className={`relative block rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                        className={`relative block rounded-full px-4 py-2 text-sm transition-colors duration-300 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${
                           isActive ? 'text-bone' : 'text-mute hover:text-bone'
                         }`}
                       >
@@ -90,9 +106,8 @@ export function Nav() {
             <div className="relative z-[2] flex items-center gap-3">
               <div className="hidden sm:block">
                 <Magnetic>
-                  <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary !min-h-11 !px-5 text-sm">
-                    <WhatsAppIcon />
-                    Let&rsquo;s talk
+                  <a href="#contact" className="btn btn-primary !min-h-11 !px-5 text-sm">
+                    Start a project
                   </a>
                 </Magnetic>
               </div>
@@ -121,6 +136,7 @@ export function Nav() {
         </div>
       </motion.header>
 
+      {/* Exit is kept ≤300ms so the dialog leaves the DOM promptly after Esc/close. */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -129,24 +145,16 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-[65] flex flex-col bg-ink lg:hidden"
+            className="fixed inset-0 z-[65] flex flex-col overflow-y-auto bg-ink lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.15 } }}
-            transition={{ duration: 0.35 }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.3, ease }}
           >
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-1/3 top-1/4 size-[120vw] rounded-full bg-[radial-gradient(circle,rgba(216,54,49,0.28),transparent_60%)]"
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.6, opacity: 0 }}
-              transition={{ duration: 1, ease }}
-            />
             {/* Close button inside the dialog so the focus trap contains it. */}
-            <div className="shell relative flex h-[72px] items-center justify-between">
-              <a href="#top" onClick={close} className="block rounded-md" aria-label="VisioMedia Production, back to top">
-                <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto" />
+            <div className="shell flex h-[72px] shrink-0 items-center justify-between">
+              <a href="#top" onClick={close} className="flex min-h-11 items-center rounded-md" aria-label="VisioMedia Production, back to top">
+                <Logo className="h-8 w-auto" />
               </a>
               <button
                 type="button"
@@ -161,49 +169,53 @@ export function Nav() {
                 <span className="absolute h-[1.5px] w-5 -rotate-45 rounded bg-bone" />
               </button>
             </div>
-            <nav aria-label="Mobile" className="shell relative flex flex-1 flex-col justify-center">
-              <ul className="flex flex-col gap-1">
-                {navItems.map((item, i) => (
-                  <li key={item.id} className="overflow-hidden">
-                    <motion.a
-                      href={`#${item.id}`}
-                      onClick={close}
-                      aria-current={active === item.id ? 'location' : undefined}
-                      className="group flex items-baseline gap-4 py-1"
-                      initial={{ y: '105%' }}
-                      animate={{ y: '0%' }}
-                      exit={{ y: '-105%', transition: { duration: 0.35, ease, delay: i * 0.03 } }}
-                      transition={{ duration: 0.8, ease, delay: 0.1 + i * 0.06 }}
+            <nav aria-label="Mobile" className="shell pt-6 sm:pt-10">
+              <p className="mb-2 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-mute" aria-hidden="true">
+                Menu
+              </p>
+              <ul className="border-t border-white/10">
+                {navItems.map((item, i) => {
+                  const isActive = active === item.id
+                  return (
+                    <motion.li
+                      key={item.id}
+                      className="border-b border-white/10"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                      transition={{ duration: 0.45, ease, delay: 0.06 + i * 0.04 }}
                     >
-                      <span className="w-8 font-mono text-xs text-mute tabular-nums">0{i + 1}</span>
-                      <span
-                        className={`display text-[clamp(2.2rem,10.5vw,5rem)] ${
-                          active === item.id ? 'text-red' : 'text-bone'
+                      <a
+                        href={`#${item.id}`}
+                        onClick={close}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={`flex min-h-14 items-center gap-4 py-3 text-[1.375rem] font-medium tracking-[-0.01em] transition-colors duration-300 ${
+                          isActive ? 'text-bone' : 'text-bone/75 hover:text-bone'
                         }`}
                       >
-                        {item.label}
-                      </span>
-                    </motion.a>
-                  </li>
-                ))}
+                        <span className="w-6 font-mono text-[0.7rem] tabular-nums text-mute" aria-hidden="true">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span className="flex-1">{item.label}</span>
+                        {isActive && <span className="size-1.5 rounded-full bg-red" aria-hidden="true" />}
+                      </a>
+                    </motion.li>
+                  )
+                })}
               </ul>
             </nav>
             <motion.div
-              className="shell relative flex flex-col gap-4 pb-10 pt-6"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, delay: 0.45 }}
+              className="shell mt-auto flex items-center justify-between gap-4 pb-8 pt-10 text-sm text-mute"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }}
+              transition={{ duration: 0.4, delay: 0.3 }}
             >
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary w-full">
-                <WhatsAppIcon /> Chat on WhatsApp
+              <span>{contact.location}</span>
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 hover:text-bone">
+                <InstagramIcon className="size-4" /> {contact.instagramHandle}
+                <span className="sr-only"> on Instagram (opens in a new tab)</span>
               </a>
-              <div className="flex items-center justify-between text-sm text-mute">
-                <span>{contact.phoneDisplay}</span>
-                <a href={contact.instagramUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-2 hover:text-bone">
-                  <InstagramIcon className="size-4" /> {contact.instagramHandle}
-                </a>
-              </div>
             </motion.div>
           </motion.div>
         )}

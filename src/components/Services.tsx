@@ -84,7 +84,7 @@ function ServiceCard({ service, index, last }: { service: Service; index: number
       </div>
 
       <div className="relative mt-auto pt-10">
-        <h3 className={`font-display font-bold leading-tight text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
+        <h3 className={`font-display font-semibold leading-tight tracking-[-0.03em] text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
           {service.title}
         </h3>
         <p className={`mt-3 text-bone/60 ${feature ? 'max-w-md text-base md:text-lg' : 'text-sm md:text-[0.95rem]'}`}>{service.description}</p>
@@ -109,13 +109,13 @@ function StaticAperture() {
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="relative scroll-mt-20 py-24 md:py-36">
+    <section id="services" aria-labelledby="services-title" className="relative py-24 md:py-36">
       <div className="shell">
         <div className="mb-14 flex flex-col gap-8 md:mb-20 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeader {...sections.services} id="services-title" />
           <Reveal delay={0.2} className="max-w-sm">
             <p className="text-bone/60">{sections.services.intro}</p>
-            <a href="#contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-bone hover:text-red">
+            <a href="#contact" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-bone hover:text-red-soft">
               Start a project <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </Reveal>

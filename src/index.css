@@ -16,7 +16,8 @@
   --color-wa: #25d366;
 
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Syne', 'Syne Fallback', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Tight Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
   --font-arabic: 'Noto Kufi Arabic Variable', 'Noto Kufi Arabic', 'Geeza Pro', Tahoma, sans-serif;
 
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
@@ -48,12 +49,26 @@
   descent-override: 22.5%;
   line-gap-override: 0%;
 }
+/* Inter Tight Fallback: Arial (bold for the 600-900 display weights, regular below), scaled so
+   its advances match Inter Tight (measured: Inter Tight 700 is 0.964x Arial Bold's width, 500 is
+   0.984x Arial's), with ascent/descent overrides = Inter Tight's own 0.969/0.242 em divided by the
+   size-adjust, so line boxes and wrapping do not move when the preloaded web font swaps in. */
 @font-face {
-  font-family: 'Syne Fallback';
-  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
-  size-adjust: 112%;
-  ascent-override: 84%;
-  descent-override: 25%;
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  size-adjust: 96.5%;
+  ascent-override: 100.4%;
+  descent-override: 25.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+  font-weight: 100 599;
+  size-adjust: 98.4%;
+  ascent-override: 98.4%;
+  descent-override: 24.6%;
   line-gap-override: 0%;
 }
 
@@ -62,6 +77,9 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   html {
+    /* Clip (not hidden) so position: sticky keeps working; stops rotated/scaled
+       decorations (keyword strip, WhatsApp ping) from causing sideways scroll. */
+    overflow-x: clip;
     background: var(--color-ink);
     color: var(--color-bone);
     scroll-padding-top: 80px;
@@ -157,11 +175,17 @@
     flex: none;
   }
 
+  /* Display type: Inter Tight, bold with tight tracking for big headings. Uppercase display
+     text (keyword strip, wordmarks) opts out of the tight tracking with .display-caps. */
   .display {
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.035em;
-    line-height: 0.92;
+    line-height: 0.95;
+  }
+  .display-caps {
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
   }
 
   /* Buttons */
@@ -233,6 +257,42 @@
     font-size: 1.05rem;
   }
 
+  /* Work carousel: a native horizontal scroller that bleeds to the viewport edges while the
+     first card lines up with the page shell (padding and snap padding = the shell's gutter). */
+  .work-track {
+    --gap: 0.75rem;
+    --gutter: max(1.25rem, calc((100% - 1320px) / 2));
+    gap: var(--gap);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .work-track::-webkit-scrollbar {
+    display: none;
+  }
+  /* Slide widths are % of the shell width (the track's content box): about 1.15 cards on
+     phones, 2 plus a peek on tablets, 3 plus a peek on desktop, capped by the viewport height
+     so the whole section stays about one screen tall. */
+  .work-slide {
+    flex: none;
+    width: 88%;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 768px) {
+    .work-track {
+      --gap: 1.25rem;
+      --gutter: max(2rem, calc((100% - 1320px) / 2));
+    }
+    .work-slide {
+      width: calc((100% - var(--gap)) / 2.15);
+    }
+  }
+  @media (min-width: 1024px) {
+    .work-slide {
+      width: min(calc((100% - 2 * var(--gap)) / 3.25), calc((100svh - 21rem) * 0.8));
+    }
+  }
+
   /* Film grain + vignette overlays */
   .grain {
     pointer-events: none;
@@ -261,10 +321,14 @@
   .field {
     position: relative;
   }
+  /* Wraps input + floating label + underline so the error text sits below the line. */
+  .field-control {
+    position: relative;
+  }
   .field-input {
     width: 100%;
     border: 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+    border-bottom: 1px solid rgb(255 255 255 / 0.42); /* >= 3:1 against the form panel */
     background: transparent;
     color: var(--color-bone);
     padding: 1.6rem 0 0.7rem;

@@ -18,22 +18,44 @@ export function whatsappUrl(text?: string): string {
   return text ? `${WHATSAPP_BASE}?text=${encodeURIComponent(text)}` : WHATSAPP_BASE
 }
 
+export type OpenResult = 'opened' | 'unconfirmed'
+
+/** True only for a real, still-open window (not null, not a stub object some wrappers return). */
+function isOpenWindow(win: unknown): win is Window {
+  return (
+    typeof win === 'object' &&
+    win !== null &&
+    typeof (win as Window).focus === 'function' &&
+    (win as Window).closed === false
+  )
+}
+
 /**
- * Opens WhatsApp in a new tab via a temporary link click (works inside sandboxed
- * frames where window.open is refused). Falls back to same-tab navigation.
+ * Opens WhatsApp in a new tab with one `window.open` call and reports whether that
+ * could be confirmed. Exactly one attempt per user action, so a visitor never gets
+ * two tabs:
+ *
+ * - `window.open` returns a real, open window: 'opened'.
+ * - It returns null, a non-window value, or throws (pop-up blocker, or a sandboxed
+ *   frame without allow-popups): 'unconfirmed'. Nothing else is tried automatically
+ *   (a second, scripted link click could open a duplicate tab when `window.open` did
+ *   open one but returned null). The caller keeps the message and shows a visible
+ *   `<a target="_blank">` the visitor taps; a real tap on a link still works in
+ *   sandboxed frames such as the claude.ai preview.
  */
-export function openWhatsApp(url: string): 'new-tab' | 'same-tab' {
+export function openWhatsApp(url: string): OpenResult {
+  let win: unknown = null
   try {
-    const a = document.createElement('a')
-    a.href = url
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    return 'new-tab'
+    win = window.open(url, '_blank')
   } catch {
-    window.location.href = url
-    return 'same-tab'
+    return 'unconfirmed'
   }
+  if (!isOpenWindow(win)) return 'unconfirmed'
+  // Equivalent of rel="noopener noreferrer" for a window we opened ourselves.
+  try {
+    win.opener = null
+  } catch {
+    /* cross-origin already: nothing to clear */
+  }
+  return 'opened'
 }

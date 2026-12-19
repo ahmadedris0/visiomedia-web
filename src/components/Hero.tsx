@@ -6,18 +6,17 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react'
-import { Play } from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { hero } from '../data/content'
-import { useFinePointer, usePrefersReducedMotion } from '../hooks/useMediaQuery'
-import { whatsappUrl } from '../lib/whatsapp'
+import { useFinePointer, useMediaQuery, usePrefersReducedMotion } from '../hooks/useMediaQuery'
 import { Aperture } from './ui/Aperture'
-import { WhatsAppIcon } from './ui/Icons'
 import { Magnetic } from './ui/Magnetic'
 import { Marquee } from './ui/Marquee'
 
 const ease = [0.22, 1, 0.36, 1] as const
-const lineIndent = ['', 'lg:pl-[14vw]', '', 'lg:pl-[7vw]']
+// Indents are in em so they scale with the headline and stay clear of the iris.
+const lineIndent = ['', 'lg:pl-[1.8em]', 'lg:pl-[0.9em]', '']
 
 interface HeroProps {
   /** Becomes true when the preloader lifts (or immediately when it is skipped). */
@@ -28,6 +27,8 @@ export function Hero({ ready }: HeroProps) {
   const ref = useRef<HTMLElement>(null)
   const reduced = usePrefersReducedMotion()
   const fine = useFinePointer()
+  // Pointer parallax only from xl up: below 1280px the lens sits too close to the CTAs.
+  const wide = useMediaQuery('(min-width: 1280px)')
 
   // Intro: iris opens once the hero is revealed.
   const intro = useMotionValue(reduced ? 1 : 0)
@@ -55,12 +56,18 @@ export function Hero({ ready }: HeroProps) {
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 60, damping: 18 })
   const sy = useSpring(my, { stiffness: 60, damping: 18 })
-  const lensX = useTransform(sx, (v) => v * 28)
-  const lensYMouse = useTransform(sy, (v) => v * 22)
-  const lensRotate = useTransform(sx, (v) => v * 6)
+  const lensX = useTransform(sx, (v) => v * 12)
+  const lensYMouse = useTransform(sy, (v) => v * 10)
+  const lensRotate = useTransform(sx, (v) => v * 4)
+
+  useEffect(() => {
+    if (wide) return
+    mx.set(0)
+    my.set(0)
+  }, [wide, mx, my])
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (!fine || reduced) return
+    if (!fine || reduced || !wide) return
     const r = e.currentTarget.getBoundingClientRect()
     mx.set(((e.clientX - r.left) / r.width - 0.5) * 2)
     my.set(((e.clientY - r.top) / r.height - 0.5) * 2)
@@ -85,7 +92,7 @@ export function Hero({ ready }: HeroProps) {
       {/* Lens */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[-17vw] lg:top-1/2 lg:w-[50vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
+        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[max(-20vw,-384px)] lg:top-[44%] lg:w-[44vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
         style={{ y: lensY, scale: lensScale }}
       >
         <motion.div style={{ x: lensX, y: lensYMouse, rotate: lensRotate }}>
@@ -104,23 +111,35 @@ export function Hero({ ready }: HeroProps) {
 
       <motion.div className="shell relative flex flex-1 flex-col justify-end pb-8 pt-24 md:pb-8" style={{ y: contentY, opacity: contentOpacity }}>
         <motion.p
-          className="eyebrow mb-5 md:mb-6"
+          className="eyebrow mb-5 max-sm:items-start max-sm:before:mt-[0.35em] md:mb-6"
           initial={{ opacity: 0, y: 12 }}
           animate={show ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease, delay: 0.1 }}
         >
-          {hero.eyebrow}
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <span>{hero.eyebrow[0]}</span>
+            <span aria-hidden="true" className="max-sm:hidden">
+              ·
+            </span>
+            <span className="sr-only">, </span>
+            <span className="whitespace-nowrap">{hero.eyebrow[1]}</span>
+          </span>
         </motion.p>
 
-        <h1 id="hero-title" className="display text-[10.4vw] text-bone sm:text-[clamp(3.1rem,7.6vw,8.25rem)]">
+        <h1 id="hero-title" className="display text-[min(15.5vw,4rem)] text-bone sm:text-[clamp(3.1rem,10vw,7rem)] lg:text-[length:max(4.5rem,min(8.6vw,calc((100svh_-_27rem)/3.8),8.5rem))]">
           <span className="sr-only">Your Zero to Hero journey starts now.</span>
           <span aria-hidden="true" className="block">
             {hero.titleLines.map((line, li) => (
               <span key={li} className={`block whitespace-nowrap ${lineIndent[li] ?? ''}`}>
                 {line.map((word, wi) => (
-                  <span key={wi} className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+                  <span
+                    key={wi}
+                    // Mask room on every side (the tight tracking lets end glyphs overhang their advance,
+                    // descenders sit below the 0.95 line box); negative margins keep the layout unchanged.
+                    className="-mx-[0.06em] -mb-[0.18em] inline-block overflow-hidden px-[0.06em] pb-[0.18em] align-bottom"
+                  >
                     <motion.span
-                      className={`inline-block will-change-transform ${word.accent ? 'font-display italic text-red' : ''}`}
+                      className={`inline-block will-change-transform ${word.accent ? 'text-red' : ''}`}
                       initial={{ y: '115%', rotate: 4 }}
                       animate={show ? { y: '0%', rotate: 0 } : {}}
                       transition={{ duration: 1.2, ease, delay: 0.15 + li * 0.11 + wi * 0.06 }}
@@ -135,7 +154,7 @@ export function Hero({ ready }: HeroProps) {
           </span>
         </h1>
 
-        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,24rem)_auto] lg:items-end lg:justify-start lg:gap-10">
+        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,30rem)_auto] lg:items-end lg:justify-start lg:gap-10">
           <motion.p
             className="max-w-xl text-base text-bone/70 md:text-lg"
             initial={{ opacity: 0, y: 16 }}
@@ -146,24 +165,20 @@ export function Hero({ ready }: HeroProps) {
           </motion.p>
 
           <motion.div
-            className="flex flex-wrap items-center gap-3"
+            className="grid gap-3 sm:flex sm:flex-wrap sm:items-center"
             initial={{ opacity: 0, y: 16 }}
             animate={show ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, ease, delay: 0.85 }}
           >
-            <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
-                <WhatsAppIcon /> Chat on WhatsApp
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a href="#contact" className="btn btn-ghost btn-lg">
+            <Magnetic className="w-full sm:w-auto">
+              <a href="#contact" className="btn btn-primary btn-lg group w-full sm:w-auto">
                 Start a project
+                <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Magnetic>
             <a
               href="#work"
-              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone lg:hidden"
+              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone sm:hidden"
             >
               <span className="flex size-10 items-center justify-center rounded-full border border-white/20 transition-transform duration-500 group-hover:scale-110">
                 <Play className="size-3.5 fill-current" aria-hidden="true" />
@@ -174,13 +189,20 @@ export function Hero({ ready }: HeroProps) {
         </div>
 
         <motion.div
-          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10"
+          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10 md:pr-24 lg:mt-8 min-[1800px]:pr-0"
           initial={{ opacity: 0 }}
           animate={show ? { opacity: 1 } : {}}
           transition={{ duration: 1, delay: 1.1 }}
         >
           {/* Mobile: looping marquee so the row never wraps or hides under the floating button. */}
-          <Marquee duration={14} className="min-w-0 flex-1 [mask-image:linear-gradient(90deg,black_80%,transparent)] sm:hidden">
+          <Marquee
+            duration={14}
+            compact
+            controlLabel="focus areas"
+            className="min-w-0 flex-1 pl-8 motion-reduce:pl-0 motion-reduce:pr-20 sm:hidden"
+            staticClassName="justify-start [&>ul]:gap-y-2"
+            trackClassName="[mask-image:linear-gradient(90deg,black_80%,transparent)]"
+          >
             <ul className="flex shrink-0 gap-x-4 whitespace-nowrap pr-4" aria-label="Focus">
               {hero.focus.map((f) => (
                 <li key={f}>{f}</li>
@@ -192,7 +214,7 @@ export function Hero({ ready }: HeroProps) {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <a href="#work" className="hidden items-center gap-3 hover:text-bone sm:inline-flex">
+          <a href="#work" className="hidden min-h-11 items-center gap-3 hover:text-bone sm:inline-flex">
             <span>View work</span>
             <span className="relative flex h-9 w-5 justify-center overflow-hidden rounded-full border border-white/25">
               <motion.span

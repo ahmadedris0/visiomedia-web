@@ -1,29 +1,26 @@
 import { useEffect, useState } from 'react'
 
-/** Tracks which section (by id) is crossing the middle of the viewport. */
+/**
+ * Tracks which of the given sections (by id) is crossing the middle of the viewport.
+ * Returns null when none is, e.g. at the top of the page or over sections without a
+ * nav item (Brands), so the nav highlight never goes stale.
+ */
 export function useActiveSection(ids: readonly string[]): string | null {
   const [active, setActive] = useState<string | null>(null)
 
   useEffect(() => {
     const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null)
     if (!els.length) return
+    const inBand = new Map<string, boolean>()
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        }
+        for (const entry of entries) inBand.set(entry.target.id, entry.isIntersecting)
+        setActive(ids.find((id) => inBand.get(id)) ?? null)
       },
       { rootMargin: '-45% 0px -50% 0px' },
     )
     els.forEach((el) => io.observe(el))
-    const onTop = () => {
-      if (window.scrollY < window.innerHeight * 0.4) setActive(null)
-    }
-    window.addEventListener('scroll', onTop, { passive: true })
-    return () => {
-      io.disconnect()
-      window.removeEventListener('scroll', onTop)
-    }
+    return () => io.disconnect()
   }, [ids])
 
   return active
