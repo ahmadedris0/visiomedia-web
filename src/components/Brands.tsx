@@ -1,0 +1,47 @@
+import { brands, brandsHeading, type Brand } from '../data/content'
+import { Marquee } from './ui/Marquee'
+import { Reveal } from './ui/Reveal'
+
+// Brand wordmarks are text only. TODO (owner must confirm): see `brands` in src/data/content.ts.
+const styleClass: Record<Brand['style'], string> = {
+  caps: 'font-sans font-extrabold uppercase tracking-[0.08em]',
+  serif: 'font-serif italic tracking-tight',
+  script: 'font-serif italic font-light tracking-wide',
+  spaced: 'font-sans font-light uppercase tracking-[0.35em]',
+  arabic: 'font-arabic font-bold',
+}
+
+function Wordmark({ brand }: { brand: Brand }) {
+  return (
+    <li
+      lang={brand.lang}
+      dir={brand.lang === 'ar' ? 'rtl' : undefined}
+      className={`flex items-baseline gap-2 whitespace-nowrap px-10 text-3xl text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
+    >
+      {brand.name}
+      {brand.sub && <span className="text-[0.45em] font-normal not-italic uppercase tracking-[0.3em] text-mute">{brand.sub}</span>}
+    </li>
+  )
+}
+
+export function Brands() {
+  return (
+    <section aria-labelledby="brands-title" className="relative overflow-hidden border-y border-white/[0.06] bg-ink py-16 md:py-24">
+      <Reveal className="shell mb-10 flex items-center gap-6">
+        <h2 id="brands-title" className="eyebrow shrink-0">
+          {brandsHeading}
+        </h2>
+        <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
+      </Reveal>
+      <div className="relative [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <Marquee duration={30}>
+          <ul className="flex items-center">
+            {brands.map((b) => (
+              <Wordmark key={b.name} brand={b} />
+            ))}
+          </ul>
+        </Marquee>
+      </div>
+    </section>
+  )
+}

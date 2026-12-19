@@ -1,0 +1,328 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #050505;
+  --color-ink-2: #0b0b0b;
+  --color-ink-3: #131313;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-bone: #f3f0ea;
+  --color-mute: #9b9893;
+  --color-red: #d83631;
+  --color-red-deep: #9e1f1b;
+  --color-red-soft: #f26a62;
+  --color-wa: #25d366;
+
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Syne', 'Syne Fallback', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-arabic: 'Noto Kufi Arabic Variable', 'Noto Kufi Arabic', 'Geeza Pro', Tahoma, sans-serif;
+
+  --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-cine: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-grain: grain 0.9s steps(6) infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes grain {
+    0% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-8%, 5%, 0); }
+    40% { transform: translate3d(6%, -9%, 0); }
+    60% { transform: translate3d(-4%, 10%, 0); }
+    80% { transform: translate3d(9%, 3%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+}
+
+/* Metric-matched local fallbacks so swapping in the web fonts does not shift layout. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 107.1%;
+  ascent-override: 90.4%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Syne Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 112%;
+  ascent-override: 84%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    scroll-padding-top: 80px;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-red);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+  [lang='ar'] {
+    font-family: var(--font-arabic);
+  }
+  button {
+    cursor: pointer;
+  }
+  /* Custom cursor active: hide the native one except on text fields. */
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button,
+  html.has-cursor select,
+  html.has-cursor label {
+    cursor: none;
+  }
+  html.has-cursor input,
+  html.has-cursor textarea {
+    cursor: text;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                          */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .shell {
+    width: min(1320px, 100% - 2.5rem);
+    margin-inline: auto;
+  }
+  @media (min-width: 768px) {
+    .shell {
+      width: min(1320px, 100% - 4rem);
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-red);
+    box-shadow: 0 0 14px var(--color-red);
+    flex: none;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+
+  /* Buttons */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 3.25rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    isolation: isolate;
+    overflow: hidden;
+    transition: color 0.4s var(--ease-cine), border-color 0.4s var(--ease-cine);
+  }
+  .btn svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+  }
+  /* Fill that wipes in on hover (transform only). */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transform: translate3d(0, 101%, 0);
+    transition: transform 0.55s var(--ease-cine);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translate3d(0, 0, 0);
+  }
+  .btn-primary {
+    background: var(--color-red);
+    color: #fff;
+    box-shadow: 0 10px 40px -12px rgb(216 54 49 / 0.7);
+  }
+  .btn-primary::before {
+    background: var(--color-bone);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    color: var(--color-ink);
+  }
+  .btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.22);
+    color: var(--color-bone);
+    background: rgb(255 255 255 / 0.03);
+    backdrop-filter: blur(6px);
+  }
+  .btn-ghost::before {
+    background: var(--color-bone);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--color-ink);
+    border-color: var(--color-bone);
+  }
+  .btn-lg {
+    min-height: 4rem;
+    padding: 0 2.2rem;
+    font-size: 1.05rem;
+  }
+
+  /* Film grain + vignette overlays */
+  .grain {
+    pointer-events: none;
+    position: absolute;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: var(--animate-grain);
+    will-change: transform;
+  }
+  .vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgb(0 0 0 / 0.75) 100%);
+  }
+
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(255 255 255 / 0.35);
+  }
+
+  /* Floating-label fields */
+  .field {
+    position: relative;
+  }
+  .field-input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+    background: transparent;
+    color: var(--color-bone);
+    padding: 1.6rem 0 0.7rem;
+    font-size: 1.05rem;
+    border-radius: 0;
+    appearance: none;
+    transition: border-color 0.3s var(--ease-cine);
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-bone);
+  }
+  .field-input:focus-visible {
+    outline: none;
+  }
+  .field-input[aria-invalid='true'] {
+    border-color: var(--color-red);
+  }
+  .field-label {
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    color: var(--color-mute);
+    font-size: 1.05rem;
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform 0.35s var(--ease-cine), color 0.35s var(--ease-cine);
+  }
+  .field-input:focus ~ .field-label,
+  .field-input:not(select):not(:placeholder-shown) ~ .field-label,
+  .field[data-filled='true'] .field-label {
+    transform: translate3d(0, -1.3rem, 0) scale(0.72);
+    color: var(--color-bone);
+  }
+  /* Animated underline (transform only) */
+  .field-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-cine);
+  }
+  .field-input:focus ~ .field-line {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+  .btn::before,
+  .field-label,
+  .field-line {
+    transition-duration: 0.01ms;
+  }
+}

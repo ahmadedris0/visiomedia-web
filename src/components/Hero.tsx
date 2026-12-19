@@ -1,0 +1,209 @@
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react'
+import { Play } from 'lucide-react'
+import { useEffect, useRef, type PointerEvent } from 'react'
+import { hero } from '../data/content'
+import { useFinePointer, usePrefersReducedMotion } from '../hooks/useMediaQuery'
+import { whatsappUrl } from '../lib/whatsapp'
+import { Aperture } from './ui/Aperture'
+import { WhatsAppIcon } from './ui/Icons'
+import { Magnetic } from './ui/Magnetic'
+import { Marquee } from './ui/Marquee'
+
+const ease = [0.22, 1, 0.36, 1] as const
+const lineIndent = ['', 'lg:pl-[14vw]', '', 'lg:pl-[7vw]']
+
+interface HeroProps {
+  /** Becomes true when the preloader lifts (or immediately when it is skipped). */
+  ready: boolean
+}
+
+export function Hero({ ready }: HeroProps) {
+  const ref = useRef<HTMLElement>(null)
+  const reduced = usePrefersReducedMotion()
+  const fine = useFinePointer()
+
+  // Intro: iris opens once the hero is revealed.
+  const intro = useMotionValue(reduced ? 1 : 0)
+  useEffect(() => {
+    if (!ready) return
+    if (reduced) {
+      intro.set(1)
+      return
+    }
+    const controls = animate(intro, 1, { duration: 2, ease, delay: 0.15 })
+    return () => controls.stop()
+  }, [ready, reduced, intro])
+
+  // Scroll: iris closes and lens drifts as the hero scrolls away.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const open = useTransform([intro, scrollYProgress], ([i = 0, p = 0]: number[]) => i * (1 - Math.min(p * 1.3, 0.92)))
+  const ringRotate = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 120])
+  const lensScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.25])
+  const lensY = useTransform(scrollYProgress, [0, 1], ['0%', reduced ? '0%' : '18%'])
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', reduced ? '0%' : '-22%'])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, reduced ? 1 : 0])
+
+  // Cursor parallax for the lens.
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 })
+  const sy = useSpring(my, { stiffness: 60, damping: 18 })
+  const lensX = useTransform(sx, (v) => v * 28)
+  const lensYMouse = useTransform(sy, (v) => v * 22)
+  const lensRotate = useTransform(sx, (v) => v * 6)
+
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (!fine || reduced) return
+    const r = e.currentTarget.getBoundingClientRect()
+    mx.set(((e.clientX - r.left) / r.width - 0.5) * 2)
+    my.set(((e.clientY - r.top) / r.height - 0.5) * 2)
+  }
+
+  const show = ready || reduced
+
+  return (
+    <section
+      ref={ref}
+      id="top"
+      aria-labelledby="hero-title"
+      onPointerMove={onPointerMove}
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink"
+    >
+      {/* Backdrop glow */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_72%_42%,rgba(216,54,49,0.20),transparent_70%),radial-gradient(40%_40%_at_10%_90%,rgba(255,255,255,0.05),transparent_70%)]"
+      />
+
+      {/* Lens */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[-17vw] lg:top-1/2 lg:w-[50vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
+        style={{ y: lensY, scale: lensScale }}
+      >
+        <motion.div style={{ x: lensX, y: lensYMouse, rotate: lensRotate }}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={show ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.85 }}
+            transition={{ duration: 1.6, ease }}
+          >
+            <Aperture open={open} ringRotate={ringRotate} className="aspect-square w-full" />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+
+      <div className="grain" aria-hidden="true" />
+      <div className="vignette" aria-hidden="true" />
+
+      <motion.div className="shell relative flex flex-1 flex-col justify-end pb-8 pt-24 md:pb-8" style={{ y: contentY, opacity: contentOpacity }}>
+        <motion.p
+          className="eyebrow mb-5 md:mb-6"
+          initial={{ opacity: 0, y: 12 }}
+          animate={show ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease, delay: 0.1 }}
+        >
+          {hero.eyebrow}
+        </motion.p>
+
+        <h1 id="hero-title" className="display text-[10.4vw] text-bone sm:text-[clamp(3.1rem,7.6vw,8.25rem)]">
+          <span className="sr-only">Your Zero to Hero journey starts now.</span>
+          <span aria-hidden="true" className="block">
+            {hero.titleLines.map((line, li) => (
+              <span key={li} className={`block whitespace-nowrap ${lineIndent[li] ?? ''}`}>
+                {line.map((word, wi) => (
+                  <span key={wi} className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+                    <motion.span
+                      className={`inline-block will-change-transform ${word.accent ? 'font-display italic text-red' : ''}`}
+                      initial={{ y: '115%', rotate: 4 }}
+                      animate={show ? { y: '0%', rotate: 0 } : {}}
+                      transition={{ duration: 1.2, ease, delay: 0.15 + li * 0.11 + wi * 0.06 }}
+                    >
+                      {word.text}
+                    </motion.span>
+                    {wi < line.length - 1 && <span className="inline-block w-[0.25em]" />}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </span>
+        </h1>
+
+        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,24rem)_auto] lg:items-end lg:justify-start lg:gap-10">
+          <motion.p
+            className="max-w-xl text-base text-bone/70 md:text-lg"
+            initial={{ opacity: 0, y: 16 }}
+            animate={show ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 1, ease, delay: 0.7 }}
+          >
+            {hero.sub}
+          </motion.p>
+
+          <motion.div
+            className="flex flex-wrap items-center gap-3"
+            initial={{ opacity: 0, y: 16 }}
+            animate={show ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 1, ease, delay: 0.85 }}
+          >
+            <Magnetic>
+              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
+                <WhatsAppIcon /> Chat on WhatsApp
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a href="#contact" className="btn btn-ghost btn-lg">
+                Start a project
+              </a>
+            </Magnetic>
+            <a
+              href="#work"
+              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone lg:hidden"
+            >
+              <span className="flex size-10 items-center justify-center rounded-full border border-white/20 transition-transform duration-500 group-hover:scale-110">
+                <Play className="size-3.5 fill-current" aria-hidden="true" />
+              </span>
+              View work
+            </a>
+          </motion.div>
+        </div>
+
+        <motion.div
+          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10"
+          initial={{ opacity: 0 }}
+          animate={show ? { opacity: 1 } : {}}
+          transition={{ duration: 1, delay: 1.1 }}
+        >
+          {/* Mobile: looping marquee so the row never wraps or hides under the floating button. */}
+          <Marquee duration={14} className="min-w-0 flex-1 [mask-image:linear-gradient(90deg,black_80%,transparent)] sm:hidden">
+            <ul className="flex shrink-0 gap-x-4 whitespace-nowrap pr-4" aria-label="Focus">
+              {hero.focus.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </Marquee>
+          <ul className="hidden gap-x-5 whitespace-nowrap sm:flex" aria-label="Focus areas">
+            {hero.focus.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+          <a href="#work" className="hidden items-center gap-3 hover:text-bone sm:inline-flex">
+            <span>View work</span>
+            <span className="relative flex h-9 w-5 justify-center overflow-hidden rounded-full border border-white/25">
+              <motion.span
+                className="mt-1.5 block h-2 w-0.5 rounded bg-red"
+                animate={reduced ? {} : { y: [0, 14, 0], opacity: [1, 0.2, 1] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </span>
+          </a>
+        </motion.div>
+      </motion.div>
+    </section>
+  )
+}
