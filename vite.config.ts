@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 
 /**
- * Adds <link rel="preload"> for the fonts the hero paints first (Syne 800 headline,
+ * Adds <link rel="preload"> for the fonts the hero paints first (Inter Tight headline,
  * Inter body), using the hashed build file names and the configured base, so the
  * preload is correct for `--base=./` and sub-path deploys. Build only.
  */
@@ -36,6 +36,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    preloadCriticalFonts([/syne-latin-800-normal-[\w-]+\.woff2$/, /inter-latin-wght-normal-[\w-]+\.woff2$/]),
+    preloadCriticalFonts([/inter-tight-latin-wght-normal-[\w-]+\.woff2$/, /inter-latin-wght-normal-[\w-]+\.woff2$/]),
   ],
 })

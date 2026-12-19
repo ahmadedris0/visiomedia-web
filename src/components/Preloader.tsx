@@ -55,7 +55,7 @@ export function Preloader({ onReveal, onDone }: PreloaderProps) {
           <Aperture open={open} variant="light" ring={false} className="size-28 md:size-36" />
         </motion.div>
         <motion.p
-          className="font-display text-xs font-bold uppercase tracking-[0.5em] text-mute"
+          className="font-display text-xs font-semibold uppercase tracking-[0.5em] text-mute"
           initial={{ opacity: 0, y: 8 }}
           animate={lifting ? { opacity: 0 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: lifting ? 0 : 0.3 }}

@@ -83,7 +83,7 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
                 )
               ) : (
                 <div className="flex size-full min-h-[inherit] flex-col items-center justify-center gap-5 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(216,54,49,0.25),transparent_70%)] p-8 text-center">
-                  <p className="display text-3xl uppercase text-bone md:text-5xl">Showreel coming soon</p>
+                  <p className="display display-caps text-3xl text-bone md:text-5xl">Showreel coming soon</p>
                   <p className="max-w-md text-bone/70">Watch our latest work on Instagram in the meantime.</p>
                   <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                     <InstagramIcon /> {contact.instagramHandle}

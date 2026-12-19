@@ -84,7 +84,7 @@ function ServiceCard({ service, index, last }: { service: Service; index: number
       </div>
 
       <div className="relative mt-auto pt-10">
-        <h3 className={`font-display font-bold leading-tight text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
+        <h3 className={`font-display font-semibold leading-tight tracking-[-0.03em] text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
           {service.title}
         </h3>
         <p className={`mt-3 text-bone/60 ${feature ? 'max-w-md text-base md:text-lg' : 'text-sm md:text-[0.95rem]'}`}>{service.description}</p>

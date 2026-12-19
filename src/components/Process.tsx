@@ -47,7 +47,7 @@ export function Process() {
                 <span className="relative">{String(i + 1).padStart(2, '0')}</span>
               </span>
               <Reveal y={24}>
-                <h3 className="font-display text-3xl font-bold text-bone md:text-5xl">{step.title}</h3>
+                <h3 className="font-display text-3xl font-semibold tracking-[-0.035em] text-bone md:text-5xl">{step.title}</h3>
                 <p className="mt-3 max-w-lg text-bone/60 md:text-lg">{step.description}</p>
               </Reveal>
             </motion.li>

@@ -128,7 +128,7 @@ export function Hero({ ready }: HeroProps) {
           </span>
         </motion.p>
 
-        <h1 id="hero-title" className="display text-[10.4vw] text-bone sm:text-[clamp(3.1rem,7.6vw,8.25rem)] lg:text-[length:max(4.5rem,min(7.4vw,calc((100svh_-_27rem)/3.7),8rem))]">
+        <h1 id="hero-title" className="display text-[min(15.5vw,4rem)] text-bone sm:text-[clamp(3.1rem,10vw,7rem)] lg:text-[length:max(4.5rem,min(8.6vw,calc((100svh_-_27rem)/3.8),8.5rem))]">
           <span className="sr-only">Your Zero to Hero journey starts now.</span>
           <span aria-hidden="true" className="block">
             {hero.titleLines.map((line, li) => (
@@ -136,11 +136,12 @@ export function Hero({ ready }: HeroProps) {
                 {line.map((word, wi) => (
                   <span
                     key={wi}
-                    // Accent words are slanted (synthetic italic): extra right room so the mask never clips them.
-                    className={`inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom ${word.accent ? 'pr-[0.12em] -mr-[0.12em]' : ''}`}
+                    // Mask room on every side (the tight tracking lets end glyphs overhang their advance,
+                    // descenders sit below the 0.95 line box); negative margins keep the layout unchanged.
+                    className="-mx-[0.06em] -mb-[0.18em] inline-block overflow-hidden px-[0.06em] pb-[0.18em] align-bottom"
                   >
                     <motion.span
-                      className={`inline-block will-change-transform ${word.accent ? 'font-display italic text-red' : ''}`}
+                      className={`inline-block will-change-transform ${word.accent ? 'text-red' : ''}`}
                       initial={{ y: '115%', rotate: 4 }}
                       animate={show ? { y: '0%', rotate: 0 } : {}}
                       transition={{ duration: 1.2, ease, delay: 0.15 + li * 0.11 + wi * 0.06 }}

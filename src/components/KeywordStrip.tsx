@@ -25,7 +25,7 @@ export function KeywordStrip() {
             // Static (reduced-motion) row: smaller words, no star after the last one.
             <span key={k} className="flex items-center motion-reduce:last:[&>svg]:hidden">
               <span
-                className={`display whitespace-nowrap text-[clamp(2rem,5vw,4.5rem)] uppercase motion-reduce:whitespace-normal motion-reduce:text-center motion-reduce:text-[clamp(1.25rem,2.6vw,2.25rem)] ${i % 2 ? 'text-outline' : 'text-bone'}`}
+                className={`display display-caps whitespace-nowrap text-[clamp(2rem,5vw,4.5rem)] motion-reduce:whitespace-normal motion-reduce:text-center motion-reduce:text-[clamp(1.25rem,2.6vw,2.25rem)] ${i % 2 ? 'text-outline' : 'text-bone'}`}
               >
                 {k}
               </span>
