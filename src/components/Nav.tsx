@@ -193,7 +193,7 @@ export function Nav() {
                           isActive ? 'text-bone' : 'text-bone/75 hover:text-bone'
                         }`}
                       >
-                        <span className="w-6 font-mono text-[0.7rem] tabular-nums text-mute" aria-hidden="true">
+                        <span className="w-6 text-xs font-medium tabular-nums text-mute" aria-hidden="true">
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         <span className="flex-1">{item.label}</span>

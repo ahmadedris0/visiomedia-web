@@ -20,6 +20,11 @@
   --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
   --font-arabic: 'Noto Kufi Arabic Variable', 'Noto Kufi Arabic', 'Geeza Pro', Tahoma, sans-serif;
 
+  /* Heading tracking (measured ink gaps, Dec 2026): every glyph pair keeps >= 0.5px of air
+     at 375-1920. A fixed px term relaxes the tracking at small sizes, where 0.5px is a
+     bigger share of the glyph. `tracking-heading` is for the 600-weight h3s and card titles. */
+  --tracking-heading: calc(-0.02em + 0.5px);
+
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-cine: cubic-bezier(0.65, 0, 0.35, 1);
 
@@ -175,17 +180,19 @@
     flex: none;
   }
 
-  /* Display type: Inter Tight, bold with tight tracking for big headings. Uppercase display
-     text (keyword strip, wordmarks) opts out of the tight tracking with .display-caps. */
+  /* Display type: Inter Tight, bold with tight tracking for big headings: about -0.02em at
+     66px+, easing off at smaller sizes (the px term) so no glyph pair touches (the tightest pair
+     in the headings, "ro", keeps >= 0.6px). Uppercase display text (keyword strip, wordmarks)
+     uses .display-caps ("RA" is the tightest caps pair). */
   .display {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: calc(-0.025em + 0.6px);
     line-height: 0.95;
   }
   .display-caps {
     text-transform: uppercase;
-    letter-spacing: -0.015em;
+    letter-spacing: calc(-0.0125em + 0.5px);
   }
 
   /* Buttons */

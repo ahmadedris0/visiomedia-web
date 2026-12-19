@@ -37,7 +37,7 @@ export function Process() {
               whileInView="shown"
               viewport={{ once: false, margin: '0px 0px -45% 0px' }}
             >
-              <span className="relative z-[1] flex size-11 items-center justify-center rounded-full border border-white/15 bg-ink font-mono text-xs tabular-nums text-bone md:size-[3.8rem] md:text-sm">
+              <span className="relative z-[1] flex size-11 items-center justify-center rounded-full border border-white/15 bg-ink text-xs font-medium tabular-nums text-bone md:size-[3.8rem] md:text-sm">
                 <motion.span
                   aria-hidden="true"
                   className="absolute inset-0 rounded-full bg-red shadow-[0_0_30px_rgba(216,54,49,0.55)]"
@@ -47,7 +47,7 @@ export function Process() {
                 <span className="relative">{String(i + 1).padStart(2, '0')}</span>
               </span>
               <Reveal y={24}>
-                <h3 className="font-display text-3xl font-semibold tracking-[-0.035em] text-bone md:text-5xl">{step.title}</h3>
+                <h3 className="font-display text-3xl font-semibold tracking-heading text-bone md:text-5xl">{step.title}</h3>
                 <p className="mt-3 max-w-lg text-bone/60 md:text-lg">{step.description}</p>
               </Reveal>
             </motion.li>

@@ -24,6 +24,29 @@ export function Reveal({ children, delay = 0, y = 32, ...rest }: RevealProps) {
   )
 }
 
+/**
+ * Optical kerning for display headings. Two pairs have almost no built-in air in Inter Tight
+ * ("yt" 0.005em, "ry" 0.0175em), so the display tracking makes them touch. Their first glyph
+ * gets a hair of extra room (em, so it scales; measured >= 0.5px gap at 375-1920). The span
+ * breaks the font's own pair kerning, which the "ry" value already accounts for. The visual
+ * copy is aria-hidden, so screen readers still read whole words.
+ */
+const KERN_PAIRS: Record<string, string> = { yt: 'mr-[0.02em]', ry: 'mr-[0.025em]' }
+const KERN_RE = /yt|ry/
+
+function opticalKern(word: string): ReactNode {
+  const m = KERN_RE.exec(word)
+  if (!m) return word
+  const i = m.index
+  return (
+    <>
+      {word.slice(0, i)}
+      <span className={KERN_PAIRS[m[0]]}>{word[i]}</span>
+      {opticalKern(word.slice(i + 1))}
+    </>
+  )
+}
+
 interface MaskTextProps {
   text: string
   className?: string
@@ -57,7 +80,7 @@ export function MaskText({ text, className, play, delay = 0, stagger = 0.045 }: 
                   : { whileInView: { y: '0%' }, viewport: { once: true, margin: '0px 0px -8% 0px' } })}
                 transition={{ duration: 1, ease, delay: delay + i * stagger }}
               >
-                {word}
+                {opticalKern(word)}
               </motion.span>
             </span>
             {i < words.length - 1 && ' '}

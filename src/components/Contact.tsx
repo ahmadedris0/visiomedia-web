@@ -151,7 +151,7 @@ export function Contact() {
             aria-labelledby={`${uid}-form-title`}
             className="relative rounded-[2rem] border border-white/[0.08] bg-ink-2/80 p-7 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl md:p-10"
           >
-            <h3 id={`${uid}-form-title`} className="font-display text-2xl font-semibold tracking-[-0.02em] text-bone">
+            <h3 id={`${uid}-form-title`} className="font-display text-2xl font-semibold tracking-heading text-bone">
               Send us a brief
             </h3>
 

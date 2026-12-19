@@ -80,11 +80,11 @@ function ServiceCard({ service, index, last }: { service: Service; index: number
         <span className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-bone transition-colors duration-500 group-hover:border-red/50 group-hover:text-red">
           <Icon className="size-5" strokeWidth={1.6} aria-hidden="true" />
         </span>
-        <span className="font-mono text-xs text-mute tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+        <span className="text-xs font-medium text-mute tabular-nums">{String(index + 1).padStart(2, '0')}</span>
       </div>
 
       <div className="relative mt-auto pt-10">
-        <h3 className={`font-display font-semibold leading-tight tracking-[-0.03em] text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
+        <h3 className={`font-display font-semibold leading-tight tracking-heading text-bone ${feature ? 'text-3xl md:text-5xl' : 'text-xl md:text-2xl'}`}>
           {service.title}
         </h3>
         <p className={`mt-3 text-bone/60 ${feature ? 'max-w-md text-base md:text-lg' : 'text-sm md:text-[0.95rem]'}`}>{service.description}</p>

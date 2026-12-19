@@ -126,7 +126,7 @@ export function Hero({ ready }: HeroProps) {
           </span>
         </motion.p>
 
-        <h1 id="hero-title" className="display text-[min(15.5vw,4rem)] text-bone sm:text-[clamp(3.1rem,10vw,7rem)] lg:text-[length:max(4.5rem,min(8.6vw,calc((100svh_-_27rem)/3.8),8.5rem))]">
+        <h1 id="hero-title" className="display tracking-[-0.015em] text-[min(15.5vw,4rem)] text-bone sm:text-[clamp(3.1rem,10vw,7rem)] lg:text-[length:max(4.5rem,min(8.6vw,calc((100svh_-_27rem)/3.8),8.5rem))]">
           <span className="sr-only">Your Zero to Hero journey starts now.</span>
           <span aria-hidden="true" className="block">
             {hero.titleLines.map((line, li) => (

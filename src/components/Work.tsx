@@ -64,13 +64,13 @@ function WorkCard({ item, index }: { item: WorkItem; index: number }) {
           {item.category}
           <span className="sr-only">: </span>
         </span>
-        <span className="font-mono tabular-nums" aria-hidden="true">
+        <span className="tabular-nums" aria-hidden="true">
           {String(index + 1).padStart(2, '0')}
         </span>
       </div>
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-white md:text-[1.75rem]">{item.title}</p>
+          <p className="font-display text-2xl font-semibold leading-tight tracking-heading text-white md:text-[1.75rem]">{item.title}</p>
           <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/65">
             <span className="sr-only">. </span>View on Instagram<span className="sr-only"> (opens in a new tab)</span>
           </p>
@@ -101,7 +101,7 @@ function ShowreelCard({ onOpen }: { onOpen: () => void }) {
           <Play className="relative ml-1 size-7 fill-current" aria-hidden="true" />
         </span>
       </span>
-      <span className="absolute bottom-[11%] left-5 font-display text-2xl font-semibold tracking-[-0.025em] text-white md:text-[1.75rem]">
+      <span className="absolute bottom-[11%] left-5 font-display text-2xl font-semibold tracking-heading text-white md:text-[1.75rem]">
         Play the showreel
       </span>
     </button>
@@ -305,7 +305,7 @@ export function Work() {
             style={{ transform: `scaleX(${Math.max(0.04, state.progress)})` }}
           />
         </div>
-        <p className="font-mono text-xs tabular-nums text-mute">
+        <p className="text-xs tabular-nums text-mute">
           <span className="sr-only">Position </span>
           <span className="text-bone">{pad(state.step)}</span>
           <span aria-hidden="true"> / </span>
