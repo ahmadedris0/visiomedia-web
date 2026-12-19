@@ -27,12 +27,12 @@ export function Footer() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                 <WhatsAppIcon /> Chat on WhatsApp
               </a>
             </Magnetic>
             <Magnetic>
-              <a href={contact.instagramUrl} target="_blank" rel="noopener" className="btn btn-ghost">
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 <InstagramIcon /> {contact.instagramHandle}
               </a>
             </Magnetic>
@@ -40,10 +40,10 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <p className="text-xs uppercase tracking-[0.25em] text-mute">Menu</p>
-          <ul className="mt-5 flex flex-col gap-2">
+          <ul className="mt-4 flex flex-col">
             {navItems.map((n) => (
               <li key={n.id}>
-                <a href={`#${n.id}`} className="text-lg text-bone/80 transition-colors hover:text-red">
+                <a href={`#${n.id}`} className="inline-flex min-h-11 items-center text-lg text-bone/80 transition-colors hover:text-red-soft">
                   {n.label}
                 </a>
               </li>
@@ -52,18 +52,20 @@ export function Footer() {
         </nav>
         <div>
           <p className="text-xs uppercase tracking-[0.25em] text-mute">Contact</p>
-          <ul className="mt-5 flex flex-col gap-2 text-lg text-bone/80">
+          <ul className="mt-4 flex flex-col text-lg text-bone/80">
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="hover:text-red">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-red-soft">
                 {contact.phoneDisplay}
+                <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
               </a>
             </li>
             <li>
-              <a href={contact.instagramUrl} target="_blank" rel="noopener" className="hover:text-red">
+              <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-red-soft">
                 Instagram
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
-            <li>{contact.location}</li>
+            <li className="flex min-h-11 items-center">{contact.location}</li>
           </ul>
         </div>
       </div>
@@ -84,7 +86,7 @@ export function Footer() {
           © {year} {site.name}. All rights reserved.
         </p>
         <p className="font-medium text-bone/70">{site.tagline}</p>
-        <a href="#top" className="inline-flex items-center gap-2 hover:text-bone">
+        <a href="#top" className="inline-flex min-h-11 items-center gap-2 hover:text-bone">
           Back to top <ArrowUp className="size-4" aria-hidden="true" />
         </a>
       </div>

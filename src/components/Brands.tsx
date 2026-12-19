@@ -33,8 +33,8 @@ export function Brands() {
         </h2>
         <span className="h-px flex-1 bg-white/10" aria-hidden="true" />
       </Reveal>
-      <div className="relative [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-        <Marquee duration={30}>
+      <div className="relative">
+        <Marquee duration={30} controlLabel="brand names" trackClassName="[mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
           <ul className="flex items-center">
             {brands.map((b) => (
               <Wordmark key={b.name} brand={b} />

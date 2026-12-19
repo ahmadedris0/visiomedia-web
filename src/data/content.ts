@@ -35,6 +35,9 @@ export const contact = {
 // TODO: paste the showreel URL here once it is published.
 export const SHOWREEL_URL = ''
 
+/** Small label on the showreel card. */
+export const showreelLabel = 'Showreel 2026'
+
 export const site = {
   name: 'VisioMedia Production',
   shortName: 'VisioMedia',

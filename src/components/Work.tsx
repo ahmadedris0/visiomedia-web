@@ -1,7 +1,8 @@
 import { motion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight, Play } from 'lucide-react'
 import { lazy, Suspense, useLayoutEffect, useRef, useState, type FocusEvent } from 'react'
-import { contact, sections, work, type WorkItem } from '../data/content'
+import { contact, sections, showreelLabel, work, type WorkItem } from '../data/content'
+import { useLenis } from '../hooks/useLenis'
 import { useIsDesktop, usePrefersReducedMotion } from '../hooks/useMediaQuery'
 import { InstagramIcon } from './ui/Icons'
 import { Reveal } from './ui/Reveal'
@@ -49,8 +50,9 @@ function WorkCard({ item, index, horizontal }: { item: WorkItem; index: number; 
     <a
       href={item.href}
       target="_blank"
-      rel="noopener"
+      rel="noopener noreferrer"
       data-cursor="view"
+      aria-label={`${item.title}, ${item.category}. View on Instagram (opens in a new tab)`}
       className={`group relative block shrink-0 overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-ink-3 ${size} ${
         horizontal && portrait ? 'self-end' : ''
       }`}
@@ -62,7 +64,9 @@ function WorkCard({ item, index, horizontal }: { item: WorkItem; index: number; 
       {/* Film frame details */}
       <div className="absolute inset-x-5 top-5 flex items-center justify-between text-[0.65rem] uppercase tracking-[0.25em] text-white/70">
         <span className="rounded-full border border-white/20 bg-black/30 px-3 py-1 backdrop-blur-sm">{item.category}</span>
-        <span className="font-mono tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+        <span className="font-mono tabular-nums" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </span>
       </div>
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div>
@@ -95,7 +99,9 @@ function ShowreelCard({ onOpen, horizontal }: { onOpen: () => void; horizontal: 
       {/* Letterbox bars */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[9%] bg-black" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[9%] bg-black" />
-      <span className="absolute left-6 top-[13%] text-[0.65rem] uppercase tracking-[0.3em] text-white/70">● Showreel 2026</span>
+      <span className="absolute left-6 top-[13%] text-[0.65rem] uppercase tracking-[0.3em] text-white/70" aria-hidden="true">
+        ● {showreelLabel}
+      </span>
       <span className="absolute inset-0 flex items-center justify-center">
         <span className="relative flex size-24 items-center justify-center rounded-full bg-red text-white shadow-[0_0_60px_rgba(216,54,49,0.6)] transition-transform duration-500 group-hover:scale-110 md:size-28">
           <span className="absolute inset-0 animate-ping rounded-full bg-red/40 motion-reduce:hidden" aria-hidden="true" />
@@ -144,10 +150,11 @@ function WorkIntro({ compact = false }: { compact?: boolean }) {
         <a
           href={contact.instagramUrl}
           target="_blank"
-          rel="noopener"
-          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-bone hover:text-red"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-bone hover:text-red-soft"
         >
           <InstagramIcon className="size-4" /> {contact.instagramHandle}
+          <span className="sr-only"> on Instagram (opens in a new tab)</span>
         </a>
       </Reveal>
     </div>
@@ -179,7 +186,9 @@ function StackedWork({ onOpenReel }: { onOpenReel: () => void }) {
 /** Desktop: section is pinned while vertical scroll drives a horizontal track. */
 function HorizontalWork({ onOpenReel }: { onOpenReel: () => void }) {
   const outer = useRef<HTMLDivElement>(null)
+  const sticky = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
+  const lenis = useLenis()
   const [distance, setDistance] = useState(0)
 
   useLayoutEffect(() => {
@@ -201,22 +210,33 @@ function HorizontalWork({ onOpenReel }: { onOpenReel: () => void }) {
   const x = useTransform(smooth, (p) => -p * distance)
   const progress = useTransform(smooth, [0, 1], [0, 1])
 
-  // Keyboard users tabbing into an off-screen card: scroll the page so the card is visible.
+  // Keyboard users tabbing into an off-screen card: scroll the page so the card sits
+  // fully in view (centred). The browser's own focus scrolling would shift the clipped
+  // sticky container sideways instead, so undo that first.
   const onFocusCapture = (e: FocusEvent<HTMLDivElement>) => {
     const outerEl = outer.current
     const trackEl = track.current
     if (!outerEl || !trackEl || distance === 0) return
     const card = (e.target as HTMLElement).closest<HTMLElement>('a, button')
     if (!card) return
-    const cardLeft = card.offsetLeft
-    const p = Math.min(1, Math.max(0, (cardLeft - window.innerWidth * 0.3) / distance))
+    const resetNativeScroll = () => {
+      if (sticky.current) sticky.current.scrollLeft = 0
+    }
+    resetNativeScroll()
+    requestAnimationFrame(resetNativeScroll)
+    // Find the track child that contains the focused element (cards are direct children).
+    let item: HTMLElement = card
+    while (item.parentElement && item.parentElement !== trackEl) item = item.parentElement
+    const center = item.offsetLeft + item.offsetWidth / 2
+    const p = Math.min(1, Math.max(0, (center - window.innerWidth / 2) / distance))
     const top = outerEl.getBoundingClientRect().top + window.scrollY + p * (outerEl.offsetHeight - window.innerHeight)
-    window.scrollTo({ top })
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true })
+    else window.scrollTo({ top })
   }
 
   return (
     <div ref={outer} style={{ height: `calc(100vh + ${distance}px)` }} className="relative">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden">
+      <div ref={sticky} className="sticky top-0 flex h-screen items-center overflow-hidden">
         <motion.div ref={track} style={{ x }} className="flex items-center gap-8 pl-[max(2rem,calc((100vw-1320px)/2))] pr-[8vw]" onFocusCapture={onFocusCapture}>
           <WorkIntro />
           <ShowreelCard onOpen={onOpenReel} horizontal />
@@ -227,8 +247,9 @@ function HorizontalWork({ onOpenReel }: { onOpenReel: () => void }) {
             <p className="display text-[clamp(2.25rem,3vw,3rem)] uppercase text-bone">
               More on <span className="text-red">Instagram</span>
             </p>
-            <a href={contact.instagramUrl} target="_blank" rel="noopener" className="btn btn-ghost w-fit">
+            <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-fit">
               <InstagramIcon /> {contact.instagramHandle}
+              <span className="sr-only"> on Instagram (opens in a new tab)</span>
             </a>
           </div>
         </motion.div>

@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { useRef } from 'react'
 import { contact, SHOWREEL_URL } from '../data/content'
 import { useFocusTrap } from '../hooks/useFocusTrap'
-import { useScrollLock } from '../hooks/useSmoothScroll'
+import { useScrollLock } from '../hooks/useLenis'
 import { InstagramIcon } from './ui/Icons'
 
 interface ShowreelModalProps {
@@ -52,31 +52,42 @@ export default function ShowreelModal({ open, onClose }: ShowreelModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm text-bone hover:bg-white/10"
+                aria-label="Close showreel"
+                className="flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm text-bone hover:bg-white/10"
               >
-                <X className="size-4" aria-hidden="true" /> Close <span className="text-mute">(Esc)</span>
+                <X className="size-4" aria-hidden="true" /> Close{' '}
+                <span className="text-mute" aria-hidden="true">
+                  (Esc)
+                </span>
               </button>
             </div>
-            <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/10 bg-ink-3">
+            {/* Fixed 16:9 frame for the player; the empty state sizes to its content so it never clips on phones. */}
+            <div
+              className={`relative overflow-hidden rounded-2xl border border-white/10 bg-ink-3 ${url ? 'aspect-video' : 'min-h-[min(22rem,70svh)] md:aspect-video md:min-h-0'}`}
+            >
               {url ? (
                 isVideoFile(url) ? (
-                  <video src={url} controls autoPlay playsInline className="size-full object-cover" />
+                  <video src={url} controls autoPlay muted playsInline className="size-full object-cover" />
                 ) : (
                   <iframe
                     src={url}
                     title="VisioMedia Production showreel"
                     allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                     allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    // YouTube/Vimeo players need scripts + same-origin; popups let "Watch on YouTube" open a tab.
+                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
                     loading="lazy"
                     className="size-full"
                   />
                 )
               ) : (
-                <div className="flex size-full flex-col items-center justify-center gap-5 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(216,54,49,0.25),transparent_70%)] p-8 text-center">
+                <div className="flex size-full min-h-[inherit] flex-col items-center justify-center gap-5 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(216,54,49,0.25),transparent_70%)] p-8 text-center">
                   <p className="display text-3xl uppercase text-bone md:text-5xl">Showreel coming soon</p>
                   <p className="max-w-md text-bone/70">Watch our latest work on Instagram in the meantime.</p>
-                  <a href={contact.instagramUrl} target="_blank" rel="noopener" className="btn btn-primary">
+                  <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                     <InstagramIcon /> {contact.instagramHandle}
+                    <span className="sr-only"> on Instagram (opens in a new tab)</span>
                   </a>
                 </div>
               )}

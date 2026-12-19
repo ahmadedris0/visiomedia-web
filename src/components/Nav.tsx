@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { contact, navItems } from '../data/content'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { useFocusTrap } from '../hooks/useFocusTrap'
-import { useScrollLock } from '../hooks/useSmoothScroll'
+import { useScrollLock } from '../hooks/useLenis'
 import { useScrollDirection } from '../hooks/useScrollDirection'
 import { whatsappUrl } from '../lib/whatsapp'
 import { InstagramIcon, WhatsAppIcon } from './ui/Icons'
@@ -16,6 +16,8 @@ export function Nav() {
   const { hidden, scrolled } = useScrollDirection()
   const active = useActiveSection(sectionIds)
   const [open, setOpen] = useState(false)
+  // Keep the bar on screen while a keyboard user is inside it, even after scrolling down.
+  const [focusWithin, setFocusWithin] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
@@ -31,7 +33,7 @@ export function Nav() {
     return () => mql.removeEventListener('change', onChange)
   }, [])
 
-  const showBar = !hidden || open
+  const showBar = !hidden || open || focusWithin
 
   return (
     <>
@@ -47,6 +49,10 @@ export function Nav() {
         initial={false}
         animate={{ y: showBar ? 0 : '-110%' }}
         transition={{ duration: 0.5, ease }}
+        onFocus={() => setFocusWithin(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false)
+        }}
       >
         <div
           className={`transition-[background-color,border-color] duration-500 ${
@@ -54,7 +60,7 @@ export function Nav() {
           }`}
         >
           <div className="shell flex h-[72px] items-center justify-between gap-6">
-            <a href="#top" className="relative z-[2] block shrink-0 rounded-md" aria-label="VisioMedia Production, back to top">
+            <a href="#top" className="relative z-[2] flex min-h-11 shrink-0 items-center rounded-md" aria-label="VisioMedia Production, back to top">
               <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto md:h-9" />
             </a>
 
@@ -74,7 +80,7 @@ export function Nav() {
                       <a
                         href={`#${item.id}`}
                         aria-current={isActive ? 'location' : undefined}
-                        className={`relative block rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                        className={`relative block rounded-full px-4 py-2 text-sm transition-colors duration-300 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] ${
                           isActive ? 'text-bone' : 'text-mute hover:text-bone'
                         }`}
                       >
@@ -90,7 +96,7 @@ export function Nav() {
             <div className="relative z-[2] flex items-center gap-3">
               <div className="hidden sm:block">
                 <Magnetic>
-                  <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary !min-h-11 !px-5 text-sm">
+                  <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary !min-h-11 !px-5 text-sm">
                     <WhatsAppIcon />
                     Let&rsquo;s talk
                   </a>
@@ -145,7 +151,7 @@ export function Nav() {
             />
             {/* Close button inside the dialog so the focus trap contains it. */}
             <div className="shell relative flex h-[72px] items-center justify-between">
-              <a href="#top" onClick={close} className="block rounded-md" aria-label="VisioMedia Production, back to top">
+              <a href="#top" onClick={close} className="flex min-h-11 items-center rounded-md" aria-label="VisioMedia Production, back to top">
                 <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto" />
               </a>
               <button
@@ -195,12 +201,15 @@ export function Nav() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, delay: 0.45 }}
             >
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary w-full">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">
                 <WhatsAppIcon /> Chat on WhatsApp
               </a>
               <div className="flex items-center justify-between text-sm text-mute">
-                <span>{contact.phoneDisplay}</span>
-                <a href={contact.instagramUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-2 hover:text-bone">
+                <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-bone">
+                  {contact.phoneDisplay}
+                  <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
+                </a>
+                <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 hover:text-bone">
                   <InstagramIcon className="size-4" /> {contact.instagramHandle}
                 </a>
               </div>

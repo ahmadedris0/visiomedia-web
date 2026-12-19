@@ -1,66 +1,89 @@
 import Lenis from 'lenis'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { lenisStore } from './useLenis'
 import { usePrefersReducedMotion } from './useMediaQuery'
 
-const LenisContext = createContext<Lenis | null>(null)
+/** Element an in-page hash points at (`#`, `#top` and unknown ids mean the top of the page). */
+function hashTarget(hash: string): HTMLElement | null {
+  const id = decodeURIComponent(hash.replace(/^#/, ''))
+  return id === '' || id === 'top' ? null : document.getElementById(id)
+}
+
+function focusTarget(target: HTMLElement | null) {
+  const focusEl = target ?? document.getElementById('main')
+  if (!focusEl) return
+  if (!focusEl.hasAttribute('tabindex')) focusEl.setAttribute('tabindex', '-1')
+  focusEl.focus({ preventScroll: true })
+}
 
 /**
- * Provides a Lenis smooth-scroll instance (disabled under prefers-reduced-motion,
- * where native anchors + CSS scroll-padding take over).
- * In-page links (href="#id") are smoothly scrolled and focus moves to the target.
+ * Runs Lenis smooth scrolling (disabled under prefers-reduced-motion, where native
+ * anchors + CSS scroll-padding take over). In-page links (href="#id") are smoothly
+ * scrolled, focus moves to the target and the URL hash is updated with pushState, so
+ * deep links and the Back button keep working.
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion()
-  const [lenis, setLenis] = useState<Lenis | null>(null)
 
   useEffect(() => {
     if (reduced) return
     const instance = new Lenis({ autoRaf: true, lerp: 0.1 })
-    setLenis(instance)
+    lenisStore.set(instance)
 
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]')
       if (!link) return
-      const id = link.getAttribute('href')!.slice(1)
-      const target = id === '' || id === 'top' ? null : document.getElementById(id)
+      const hash = link.getAttribute('href') ?? '#'
+      const target = hashTarget(hash)
+      const id = hash.slice(1)
       if (id !== '' && id !== 'top' && !target) return
       e.preventDefault()
       // Lenis already honours CSS scroll-padding-top (set in index.css) for the fixed nav.
       instance.scrollTo(target ?? 0, { duration: 1.4, force: true })
-      const focusEl = target ?? document.getElementById('main')
-      if (focusEl) {
-        if (!focusEl.hasAttribute('tabindex')) focusEl.setAttribute('tabindex', '-1')
-        focusEl.focus({ preventScroll: true })
-      }
+      const nextHash = target ? `#${target.id}` : '#top'
+      if (window.location.hash !== nextHash) history.pushState(null, '', nextHash)
+      focusTarget(target)
     }
+
+    // Back/forward between in-page hashes: scroll to the entry's target.
+    const onPop = () => {
+      instance.scrollTo(hashTarget(window.location.hash) ?? 0, { duration: 1.1, force: true })
+    }
+
+    // Deep link on first load: sections above the target (pinned Work track, fonts) settle
+    // after the first render, so keep the target in place while the layout grows, until
+    // the visitor scrolls themselves or a few seconds pass.
+    const initial = hashTarget(window.location.hash)
+    let stopFollowing = () => {}
+    if (initial) {
+      const align = () => {
+        instance.resize() // refresh Lenis' scroll limit before jumping, or it clamps to the old height
+        instance.scrollTo(initial, { immediate: true, force: true })
+      }
+      const ro = new ResizeObserver(align)
+      const stop = () => {
+        ro.disconnect()
+        window.clearTimeout(timer)
+        for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) window.removeEventListener(t, stop)
+      }
+      const timer = window.setTimeout(stop, 4000)
+      for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) window.addEventListener(t, stop, { passive: true })
+      ro.observe(document.body)
+      requestAnimationFrame(align)
+      stopFollowing = stop
+    }
+
     document.addEventListener('click', onClick)
+    window.addEventListener('popstate', onPop)
     return () => {
+      stopFollowing()
       document.removeEventListener('click', onClick)
+      window.removeEventListener('popstate', onPop)
       instance.destroy()
-      setLenis(null)
+      lenisStore.set(null)
     }
   }, [reduced])
 
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>
-}
-
-export function useLenis() {
-  return useContext(LenisContext)
-}
-
-/** Locks page scroll (e.g. while a modal or menu is open). */
-export function useScrollLock(locked: boolean) {
-  const lenis = useLenis()
-  useEffect(() => {
-    if (!locked) return
-    lenis?.stop()
-    const root = document.documentElement
-    const prev = root.style.overflow
-    root.style.overflow = 'hidden'
-    return () => {
-      lenis?.start()
-      root.style.overflow = prev
-    }
-  }, [locked, lenis])
+  return <>{children}</>
 }

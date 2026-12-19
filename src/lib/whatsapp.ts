@@ -34,7 +34,7 @@ export function openWhatsApp(url: string): OpenResult {
   try {
     const win = window.open(url, '_blank')
     if (win) {
-      // Equivalent of rel="noopener" for a window we opened ourselves.
+      // Equivalent of rel="noopener noreferrer" for a window we opened ourselves.
       try {
         win.opener = null
       } catch {

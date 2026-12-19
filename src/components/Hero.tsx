@@ -105,7 +105,7 @@ export function Hero({ ready }: HeroProps) {
 
       <motion.div className="shell relative flex flex-1 flex-col justify-end pb-8 pt-24 md:pb-8" style={{ y: contentY, opacity: contentOpacity }}>
         <motion.p
-          className="eyebrow mb-5 md:mb-6"
+          className="eyebrow mb-5 max-sm:items-start max-sm:before:mt-[0.35em] md:mb-6"
           initial={{ opacity: 0, y: 12 }}
           animate={show ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease, delay: 0.1 }}
@@ -188,7 +188,13 @@ export function Hero({ ready }: HeroProps) {
           transition={{ duration: 1, delay: 1.1 }}
         >
           {/* Mobile: looping marquee so the row never wraps or hides under the floating button. */}
-          <Marquee duration={14} className="min-w-0 flex-1 [mask-image:linear-gradient(90deg,black_80%,transparent)] sm:hidden">
+          <Marquee
+            duration={14}
+            compact
+            controlLabel="focus areas"
+            className="min-w-0 flex-1 pl-8 sm:hidden"
+            trackClassName="[mask-image:linear-gradient(90deg,black_80%,transparent)]"
+          >
             <ul className="flex shrink-0 gap-x-4 whitespace-nowrap pr-4" aria-label="Focus">
               {hero.focus.map((f) => (
                 <li key={f}>{f}</li>

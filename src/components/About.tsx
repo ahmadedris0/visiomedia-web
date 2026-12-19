@@ -36,7 +36,7 @@ export function About() {
           {about.values.map((v, i) => (
             <li key={v.title} className="bg-ink-2">
               <Reveal delay={i * 0.1} className="flex h-full flex-col gap-4 p-8 md:p-10">
-                <span className="font-mono text-xs text-red tabular-nums">0{i + 1}</span>
+                <span className="font-mono text-xs text-red-soft tabular-nums">0{i + 1}</span>
                 <h3 className="font-display text-2xl font-bold text-bone">{v.title}</h3>
                 <p className="text-bone/60">{v.description}</p>
               </Reveal>

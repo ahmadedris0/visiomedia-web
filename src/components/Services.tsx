@@ -109,13 +109,13 @@ function StaticAperture() {
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="relative scroll-mt-20 py-24 md:py-36">
+    <section id="services" aria-labelledby="services-title" className="relative py-24 md:py-36">
       <div className="shell">
         <div className="mb-14 flex flex-col gap-8 md:mb-20 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeader {...sections.services} id="services-title" />
           <Reveal delay={0.2} className="max-w-sm">
             <p className="text-bone/60">{sections.services.intro}</p>
-            <a href="#contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-bone hover:text-red">
+            <a href="#contact" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-bone hover:text-red-soft">
               Start a project <ArrowUpRight className="size-4" aria-hidden="true" />
             </a>
           </Reveal>
