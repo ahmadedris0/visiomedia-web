@@ -36,7 +36,7 @@ export const contact = {
 export const SHOWREEL_URL = ''
 
 /** Small label on the showreel card. */
-export const showreelLabel = 'Showreel 2026'
+export const showreelLabel = 'Showreel'
 
 export const site = {
   name: 'VisioMedia Production',
