@@ -81,7 +81,7 @@ export const sections = {
     index: '02',
     label: 'Work',
     title: 'Selected work.',
-    intro: 'A glimpse of what we make. Scroll through, then see more on our Instagram.',
+    intro: 'A glimpse of what we make. Swipe through, then see more on our Instagram.',
   },
   process: {
     index: '03',
@@ -207,7 +207,6 @@ export interface WorkItem {
   /** Placeholder gradient; TODO: swap for a real thumbnail via `image`. */
   palette: readonly [string, string, string]
   image?: string
-  orientation: 'landscape' | 'portrait'
 }
 
 // TODO: replace placeholders (titles, links, gradients) with real projects and thumbnails.
@@ -217,42 +216,36 @@ export const work: readonly WorkItem[] = [
     title: 'Mascara spot',
     href: contact.instagramUrl,
     palette: ['#3b0a0a', '#d83631', '#120303'],
-    orientation: 'landscape',
   },
   {
     category: 'Jewelry',
     title: 'Jewelry film',
     href: contact.instagramUrl,
     palette: ['#1d1a14', '#b89b62', '#070605'],
-    orientation: 'portrait',
   },
   {
     category: 'Arabic Series',
     title: 'Arabic-language series',
     href: contact.instagramUrl,
     palette: ['#0c1420', '#3d5a80', '#04070b'],
-    orientation: 'landscape',
   },
   {
     category: 'Product Commercial',
     title: 'Product spot',
     href: contact.instagramUrl,
     palette: ['#18121e', '#8a5cf6', '#06040a'],
-    orientation: 'portrait',
   },
   {
     category: 'Brows & Makeup',
     title: 'Brow & makeup campaign',
     href: contact.instagramUrl,
     palette: ['#2a1210', '#e08a6a', '#0b0504'],
-    orientation: 'landscape',
   },
   {
     category: 'Social / Reels',
     title: 'Social reels',
     href: contact.instagramUrl,
     palette: ['#0f1a14', '#3fae7a', '#040806'],
-    orientation: 'portrait',
   },
 ]
 
@@ -322,7 +315,7 @@ export const about = {
 export const contactSection = {
   // Placeholder copy written by Claude; the owner may rewrite it.
   title: "Let's make it happen.",
-  body: 'Tell us about your project, timeline and budget. The form opens WhatsApp with your message ready to send.',
+  body: 'Tell us about your project, timeline and budget, and we will take it from there.',
   projectTypes: [
     'Beauty / Product Commercial',
     'Brand Film',

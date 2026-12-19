@@ -17,9 +17,10 @@ function focusTarget(target: HTMLElement | null) {
 }
 
 /**
- * Deep link on first load: sections above the target (pinned Work track, fonts) settle
- * after the first render, so keep the target in place while the layout grows, until the
- * visitor scrolls themselves or a few seconds pass. Returns a function that stops following.
+ * Deep link on first load: the browser jumps to the hash before React has drawn the
+ * sections, and web fonts and lazy content can still change heights after that, so keep
+ * the target in place while the layout settles, until the visitor scrolls themselves or
+ * a few seconds pass. Returns a function that stops following.
  */
 function followInitialHash(align: (target: HTMLElement) => void): () => void {
   const initial = hashTarget(window.location.hash)

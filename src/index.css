@@ -257,6 +257,42 @@
     font-size: 1.05rem;
   }
 
+  /* Work carousel: a native horizontal scroller that bleeds to the viewport edges while the
+     first card lines up with the page shell (padding and snap padding = the shell's gutter). */
+  .work-track {
+    --gap: 0.75rem;
+    --gutter: max(1.25rem, calc((100% - 1320px) / 2));
+    gap: var(--gap);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .work-track::-webkit-scrollbar {
+    display: none;
+  }
+  /* Slide widths are % of the shell width (the track's content box): about 1.15 cards on
+     phones, 2 plus a peek on tablets, 3 plus a peek on desktop, capped by the viewport height
+     so the whole section stays about one screen tall. */
+  .work-slide {
+    flex: none;
+    width: 88%;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 768px) {
+    .work-track {
+      --gap: 1.25rem;
+      --gutter: max(2rem, calc((100% - 1320px) / 2));
+    }
+    .work-slide {
+      width: calc((100% - var(--gap)) / 2.15);
+    }
+  }
+  @media (min-width: 1024px) {
+    .work-slide {
+      width: min(calc((100% - 2 * var(--gap)) / 3.25), calc((100svh - 21rem) * 0.8));
+    }
+  }
+
   /* Film grain + vignette overlays */
   .grain {
     pointer-events: none;
