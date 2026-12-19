@@ -1,11 +1,11 @@
 import { motion, useMotionValue, useScroll, useTransform } from 'motion/react'
-import { ArrowUp } from 'lucide-react'
+import { ArrowRight, ArrowUp } from 'lucide-react'
 import { useRef } from 'react'
 import { contact, navItems, site } from '../data/content'
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery'
 import { whatsappUrl } from '../lib/whatsapp'
 import { Aperture } from './ui/Aperture'
-import { InstagramIcon, WhatsAppIcon } from './ui/Icons'
+import { InstagramIcon } from './ui/Icons'
 import { Magnetic } from './ui/Magnetic'
 
 const year = new Date().getFullYear()
@@ -22,13 +22,14 @@ export function Footer() {
     <footer ref={ref} className="relative overflow-hidden border-t border-white/[0.08] bg-ink pt-20 md:pt-28">
       <div className="shell grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="display max-w-md text-[clamp(1.75rem,8vw,2.25rem)] uppercase text-bone md:text-5xl">
-            Ready for your <span className="italic text-red">hero</span> moment?
+          <p className="display max-w-md text-[clamp(2rem,9vw,2.5rem)] text-bone md:text-5xl">
+            Ready for your <span className="text-red">hero</span> moment?
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                <WhatsAppIcon /> Chat on WhatsApp
+              <a href="#contact" className="btn btn-primary group">
+                Start a project
+                <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Magnetic>
             <Magnetic>
@@ -54,9 +55,11 @@ export function Footer() {
           <p className="text-xs uppercase tracking-[0.25em] text-mute">Contact</p>
           <ul className="mt-4 flex flex-col text-lg text-bone/80">
             <li>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-red-soft">
+              {/* The footer's one, quiet WhatsApp link. */}
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 hover:text-red-soft">
                 {contact.phoneDisplay}
-                <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-mute">WhatsApp</span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
             <li>
@@ -72,7 +75,7 @@ export function Footer() {
 
       {/* Oversized wordmark: VISI(aperture)MEDIA */}
       <motion.div aria-hidden="true" style={reduced ? undefined : { y }} className="mt-16 select-none px-3 pb-4 md:mt-24 md:pb-6">
-        <p className="display flex items-center justify-center whitespace-nowrap text-[10.4vw] uppercase leading-[0.85] tracking-[-0.04em] text-bone">
+        <p className="display display-caps flex items-center justify-center whitespace-nowrap text-[10.4vw] leading-[0.85] text-bone">
           <span>Visi</span>
           <span className="relative mx-[0.02em] inline-block size-[0.74em]">
             <Aperture open={reduced ? staticOpen : open} variant="light" ring={false} className="absolute inset-0 size-full" />

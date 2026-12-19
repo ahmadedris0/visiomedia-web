@@ -6,13 +6,11 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react'
-import { Play } from 'lucide-react'
+import { ArrowRight, Play } from 'lucide-react'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { hero } from '../data/content'
 import { useFinePointer, useMediaQuery, usePrefersReducedMotion } from '../hooks/useMediaQuery'
-import { whatsappUrl } from '../lib/whatsapp'
 import { Aperture } from './ui/Aperture'
-import { WhatsAppIcon } from './ui/Icons'
 import { Magnetic } from './ui/Magnetic'
 import { Marquee } from './ui/Marquee'
 
@@ -173,13 +171,9 @@ export function Hero({ ready }: HeroProps) {
             transition={{ duration: 1, ease, delay: 0.85 }}
           >
             <Magnetic className="w-full sm:w-auto">
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg w-full sm:w-auto">
-                <WhatsAppIcon /> Chat on WhatsApp
-              </a>
-            </Magnetic>
-            <Magnetic className="w-full sm:w-auto">
-              <a href="#contact" className="btn btn-ghost btn-lg w-full sm:w-auto">
+              <a href="#contact" className="btn btn-primary btn-lg group w-full sm:w-auto">
                 Start a project
+                <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Magnetic>
             <a

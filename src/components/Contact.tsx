@@ -1,9 +1,9 @@
-import { ArrowUpRight, ChevronDown, MapPin } from 'lucide-react'
+import { ChevronDown, Copy, MapPin } from 'lucide-react'
 import { useCallback, useId, useRef, useState, type FormEvent } from 'react'
 import { contact, contactSection, sections } from '../data/content'
+import { copyText } from '../lib/clipboard'
 import { buildInquiryText, openWhatsApp, whatsappUrl } from '../lib/whatsapp'
 import { InstagramIcon, WhatsAppIcon } from './ui/Icons'
-import { Magnetic } from './ui/Magnetic'
 import { MaskText, Reveal } from './ui/Reveal'
 import { Toast } from './ui/Toast'
 
@@ -65,14 +65,23 @@ export function Contact() {
     }
     const result = openWhatsApp(whatsappUrl(buildInquiryText(values)))
     if (result === 'opened') {
-      setToast({ text: 'WhatsApp opened in a new tab with your message ready to send.', tone: 'success' })
+      setToast({ text: 'WhatsApp opened with your message ready to send.', tone: 'success' })
       setNeedsManualOpen(false)
       setValues(initial)
       setSubmitted(false)
     } else {
-      setToast({ text: "If WhatsApp didn't open, tap the button below. Your message is kept.", tone: 'info' })
+      setToast({ text: "If WhatsApp didn't open, use the buttons below. Your message is kept.", tone: 'info' })
       setNeedsManualOpen(true)
     }
+  }
+
+  const onCopy = async () => {
+    const ok = await copyText(buildInquiryText(values))
+    setToast(
+      ok
+        ? { text: `Message copied, paste it in WhatsApp to ${contact.phoneDisplay}`, tone: 'success' }
+        : { text: `Couldn't copy. Please send your message on WhatsApp to ${contact.phoneDisplay}`, tone: 'info' },
+    )
   }
 
   const fieldId = (f: FieldName) => `${uid}-${f}`
@@ -104,33 +113,11 @@ export function Contact() {
           <Reveal delay={0.15}>
             <p className="mt-8 max-w-lg text-lg text-bone/65">{contactSection.body}</p>
           </Reveal>
-          <Reveal delay={0.25} className="mt-10">
-            <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
-                <WhatsAppIcon /> Chat on WhatsApp
-              </a>
-            </Magnetic>
-          </Reveal>
-
           <Reveal delay={0.3} className="mt-auto pt-14">
             <dl className="grid gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
               <div className="bg-ink p-5">
-                <dt className="text-xs uppercase tracking-[0.22em] text-mute">WhatsApp / Phone</dt>
-                <dd className="mt-2">
-                  <a
-                    href={whatsappUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group -my-2 inline-flex min-h-11 items-center gap-1 font-semibold text-bone hover:text-red-soft"
-                  >
-                    {contact.phoneDisplay}
-                    <ArrowUpRight
-                      className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                    <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
-                  </a>
-                </dd>
+                <dt className="text-xs uppercase tracking-[0.22em] text-mute">Phone</dt>
+                <dd className="mt-2 font-semibold text-bone">{contact.phoneDisplay}</dd>
               </div>
               <div className="bg-ink p-5">
                 <dt className="text-xs uppercase tracking-[0.22em] text-mute">Instagram</dt>
@@ -156,7 +143,7 @@ export function Contact() {
           </Reveal>
         </div>
 
-        {/* Right: WhatsApp form */}
+        {/* Right: brief form (sends through WhatsApp) */}
         <Reveal delay={0.1} className="min-w-0">
           <form
             noValidate
@@ -164,17 +151,9 @@ export function Contact() {
             aria-labelledby={`${uid}-form-title`}
             className="relative rounded-[2rem] border border-white/[0.08] bg-ink-2/80 p-7 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.9)] backdrop-blur-xl md:p-10"
           >
-            <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-wa/15 text-wa">
-                <WhatsAppIcon className="size-5" />
-              </span>
-              <div>
-                <h3 id={`${uid}-form-title`} className="font-display text-xl font-bold text-bone">
-                  Send us a brief
-                </h3>
-                <p className="text-sm text-mute">Opens WhatsApp with your message ready.</p>
-              </div>
-            </div>
+            <h3 id={`${uid}-form-title`} className="font-display text-2xl font-semibold tracking-[-0.02em] text-bone">
+              Send us a brief
+            </h3>
 
             <div className="mt-8 flex flex-col gap-7">
               <div className="field">
@@ -283,12 +262,18 @@ export function Contact() {
               <WhatsAppIcon /> Send via WhatsApp
             </button>
             {manualUrl && (
-              <a href={manualUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-3 w-full">
-                <WhatsAppIcon /> Open WhatsApp with your message
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              // Fallback when the hand-off could not be confirmed: a link the visitor taps (works in
+              // sandboxed frames) and a copy button for when pop-ups are blocked altogether.
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <a href={manualUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full">
+                  <WhatsAppIcon /> Open WhatsApp
+                  <span className="sr-only"> with your message (opens in a new tab)</span>
+                </a>
+                <button type="button" onClick={() => void onCopy()} className="btn btn-ghost w-full">
+                  <Copy aria-hidden="true" /> Copy message
+                </button>
+              </div>
             )}
-            <p className="mt-4 text-center text-xs text-mute">The conversation continues on WhatsApp, no email needed.</p>
           </form>
         </Reveal>
       </div>
