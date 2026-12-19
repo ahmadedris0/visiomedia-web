@@ -22,7 +22,7 @@ export function Footer() {
     <footer ref={ref} className="relative overflow-hidden border-t border-white/[0.08] bg-ink pt-20 md:pt-28">
       <div className="shell grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="display max-w-md text-4xl uppercase text-bone md:text-5xl">
+          <p className="display max-w-md text-[clamp(1.75rem,8vw,2.25rem)] uppercase text-bone md:text-5xl">
             Ready for your <span className="italic text-red">hero</span> moment?
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

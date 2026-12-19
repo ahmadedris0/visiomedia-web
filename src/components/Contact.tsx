@@ -69,9 +69,9 @@ export function Contact() {
         aria-hidden="true"
         className="pointer-events-none absolute -left-[20%] top-[10%] size-[70vw] max-w-[900px] rounded-full bg-[radial-gradient(circle,rgba(216,54,49,0.16),transparent_65%)]"
       />
-      <div className="shell relative grid gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
+      <div className="shell relative grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20">
         {/* Left: big CTA */}
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <Reveal>
             <p className="eyebrow">
               <span className="tabular-nums text-bone">{sections.contact.index}</span>
@@ -123,7 +123,7 @@ export function Contact() {
         </div>
 
         {/* Right: WhatsApp form */}
-        <Reveal delay={0.1}>
+        <Reveal delay={0.1} className="min-w-0">
           <form
             noValidate
             onSubmit={onSubmit}
@@ -179,7 +179,7 @@ export function Contact() {
                   onChange={(e) => update('projectType', e.target.value)}
                   aria-invalid={errors.projectType ? true : undefined}
                   aria-describedby={describedBy('projectType')}
-                  className="field-input pr-8 [&>option]:bg-ink-3 [&>option]:text-bone"
+                  className="field-input min-w-0 pr-8 [&>option]:bg-ink-3 [&>option]:text-bone"
                 >
                   <option value="" disabled hidden></option>
                   {contactSection.projectTypes.map((t) => (

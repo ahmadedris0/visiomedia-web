@@ -12,18 +12,21 @@ function Star() {
 /** Big kinetic marquee of services/keywords between hero and services. */
 export function KeywordStrip() {
   return (
-    <div className="relative -rotate-2 border-y border-white/10 bg-ink-2 py-5 md:py-7" role="presentation">
-      <Marquee duration={45}>
-        {keywords.map((k, i) => (
-          <span key={k} className="flex items-center">
-            <span className={`display whitespace-nowrap text-[clamp(2rem,5vw,4.5rem)] uppercase ${i % 2 ? 'text-outline' : 'text-bone'}`}>
-              {k}
+    // The tilted band is wider than the viewport; clip it horizontally so the page never scrolls sideways.
+    <div className="overflow-x-clip">
+      <div className="relative -rotate-2 border-y border-white/10 bg-ink-2 py-5 md:py-7" role="presentation">
+        <Marquee duration={45}>
+          {keywords.map((k, i) => (
+            <span key={k} className="flex items-center">
+              <span className={`display whitespace-nowrap text-[clamp(2rem,5vw,4.5rem)] uppercase ${i % 2 ? 'text-outline' : 'text-bone'}`}>
+                {k}
+              </span>
+              <Star />
             </span>
-            <Star />
-          </span>
-        ))}
-      </Marquee>
-      <p className="sr-only">{keywords.join(', ')}</p>
+          ))}
+        </Marquee>
+        <p className="sr-only">{keywords.join(', ')}</p>
+      </div>
     </div>
   )
 }

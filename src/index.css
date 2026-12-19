@@ -62,6 +62,9 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   html {
+    /* Clip (not hidden) so position: sticky keeps working; stops rotated/scaled
+       decorations (keyword strip, WhatsApp ping) from causing sideways scroll. */
+    overflow-x: clip;
     background: var(--color-ink);
     color: var(--color-bone);
     scroll-padding-top: 80px;

@@ -223,8 +223,8 @@ function HorizontalWork({ onOpenReel }: { onOpenReel: () => void }) {
           {work.map((item, i) => (
             <WorkCard key={`${item.title}-${i}`} item={item} index={i} horizontal />
           ))}
-          <div className="flex h-[64vh] w-[22rem] shrink-0 flex-col justify-center gap-6">
-            <p className="display text-5xl uppercase text-bone">
+          <div className="flex h-[64vh] w-[31rem] shrink-0 flex-col justify-center gap-6">
+            <p className="display text-[clamp(2.25rem,3vw,3rem)] uppercase text-bone">
               More on <span className="text-red">Instagram</span>
             </p>
             <a href={contact.instagramUrl} target="_blank" rel="noopener" className="btn btn-ghost w-fit">
