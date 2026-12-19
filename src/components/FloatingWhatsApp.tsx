@@ -22,11 +22,15 @@ function useContactInView(): boolean {
 
 /**
  * Persistent WhatsApp button on every screen size. It steps aside while the Contact
- * section (whose form already opens WhatsApp) is in view.
+ * section (whose form already opens WhatsApp) is in view, but never while it has keyboard
+ * focus (focus would fall back to the page): it hides once focus moves on.
  */
 export function FloatingWhatsApp({ show }: { show: boolean }) {
   const contactInView = useContactInView()
-  const visible = show && !contactInView
+  const [focused, setFocused] = useState(false)
+  // Unmounting while focused fires no blur event: forget the focus when the button is removed.
+  if (!show && focused) setFocused(false)
+  const visible = show && (!contactInView || focused)
 
   return (
     <aside aria-label="Quick contact">
@@ -38,6 +42,8 @@ export function FloatingWhatsApp({ show }: { show: boolean }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat with VisioMedia Production on WhatsApp (opens in a new tab)"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             className="group fixed bottom-5 right-5 z-[50] flex size-14 items-center justify-center rounded-full bg-wa text-ink shadow-[0_12px_40px_-8px_rgba(37,211,102,0.6)] md:bottom-8 md:right-8 md:size-16"
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
