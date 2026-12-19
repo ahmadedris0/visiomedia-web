@@ -138,6 +138,7 @@ export function Nav() {
         </div>
       </motion.header>
 
+      {/* Exit is kept ≤300ms so the dialog leaves the DOM promptly after Esc/close. */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -149,7 +150,7 @@ export function Nav() {
             className="fixed inset-0 z-[65] flex flex-col bg-ink lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.4, delay: 0.15 } }}
+            exit={{ opacity: 0, transition: { duration: 0.22 } }}
             transition={{ duration: 0.35 }}
           >
             <motion.div
@@ -157,7 +158,7 @@ export function Nav() {
               className="pointer-events-none absolute -right-1/3 top-1/4 size-[120vw] rounded-full bg-[radial-gradient(circle,rgba(216,54,49,0.28),transparent_60%)]"
               initial={{ scale: 0.4, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.6, opacity: 0 }}
+              exit={{ scale: 0.8, opacity: 0, transition: { duration: 0.22 } }}
               transition={{ duration: 1, ease }}
             />
             {/* Close button inside the dialog so the focus trap contains it. */}
@@ -189,7 +190,7 @@ export function Nav() {
                       className="group flex items-baseline gap-4 py-1"
                       initial={{ y: '105%' }}
                       animate={{ y: '0%' }}
-                      exit={{ y: '-105%', transition: { duration: 0.35, ease, delay: i * 0.03 } }}
+                      exit={{ y: '-105%', transition: { duration: 0.18, ease, delay: i * 0.01 } }}
                       transition={{ duration: 0.8, ease, delay: 0.1 + i * 0.06 }}
                     >
                       <span className="w-8 font-mono text-xs text-mute tabular-nums">0{i + 1}</span>
@@ -209,7 +210,7 @@ export function Nav() {
               className="shell relative flex flex-col gap-4 pb-10 pt-6"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.18 } }}
               transition={{ duration: 0.6, delay: 0.45 }}
             >
               <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">
