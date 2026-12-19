@@ -14,7 +14,7 @@ interface MarqueeProps {
   controlLabel?: string
   /** Classes for the clipping wrapper around the moving track (e.g. an edge-fade mask). */
   trackClassName?: string
-  /** Smaller visual pause button at the start of the row, for dense rows (the hit area stays 44px). */
+  /** Smaller visual pause button, for dense rows (the hit area stays 44px; the row pads for it). */
   compact?: boolean
   /** Classes for the static, wrapping row shown under prefers-reduced-motion (alignment, gaps). */
   staticClassName?: string
@@ -24,7 +24,8 @@ interface MarqueeProps {
  * Infinite CSS marquee (transform-only). Content is rendered twice for a seamless loop.
  * Pauses on hover and on keyboard focus inside the moving items (not on its own button),
  * and has a Pause/Play button for touch and keyboard users (WCAG 2.2.2). The button gets
- * its own space at the row's end so it never covers the items.
+ * its own space at the row's start (left), so it never covers the items, its focus ring stays
+ * inside the viewport, and the floating WhatsApp button (bottom right) never covers it.
  *
  * Under prefers-reduced-motion it renders a single, static copy that wraps onto as many
  * lines as needed, so every item stays visible (no duplicate, no button).
@@ -55,7 +56,7 @@ export function Marquee({
 
   const style = { '--marquee-duration': `${duration}s` } as CSSProperties
   return (
-    <div {...region} className={`relative flex ${compact ? '' : 'pr-12 md:pr-14'} ${className}`}>
+    <div {...region} className={`relative flex ${compact ? '' : 'pl-14 md:pl-16'} ${className}`}>
       <div className={`group/track flex min-w-0 flex-1 overflow-hidden ${trackClassName}`}>
         <div
           className={`flex w-max shrink-0 animate-marquee group-focus-within/track:[animation-play-state:paused] group-hover/track:[animation-play-state:paused] ${
@@ -74,7 +75,7 @@ export function Marquee({
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
         aria-label={`Pause ${controlLabel}`}
-        className={`absolute top-1/2 z-[1] flex size-11 -translate-y-1/2 items-center justify-center rounded-full ${compact ? '-left-2.5' : 'right-0 md:right-1.5'}`}
+        className={`absolute top-1/2 z-[1] flex size-11 -translate-y-1/2 items-center justify-center rounded-full ${compact ? '-left-2.5' : 'left-2 md:left-3'}`}
       >
         <span
           className={`flex ${compact ? 'size-6' : 'size-8'} items-center justify-center rounded-full border border-white/15 bg-ink/85 text-bone/80 backdrop-blur-sm transition-colors hover:text-bone`}

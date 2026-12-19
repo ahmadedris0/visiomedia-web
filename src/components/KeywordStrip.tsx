@@ -18,7 +18,7 @@ export function KeywordStrip() {
         <Marquee
           duration={45}
           controlLabel="service keywords"
-          trackClassName="[mask-image:linear-gradient(90deg,black_92%,transparent)]"
+          trackClassName="[mask-image:linear-gradient(90deg,transparent,black_4%,black_92%,transparent)]"
           staticClassName="shell justify-center gap-y-3 md:gap-y-4"
         >
           {keywords.map((k, i) => (
