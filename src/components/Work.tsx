@@ -58,8 +58,8 @@ function WorkCard({ item, index }: { item: WorkItem; index: number }) {
         <Placeholder item={item} index={index} />
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" aria-hidden="true" />
-      {/* Film frame details */}
-      <div className="absolute inset-x-5 top-5 flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-white/75">
+      {/* Film frame details (.work-ui fades out while the card only peeks in at an edge) */}
+      <div className="work-ui absolute inset-x-5 top-5 flex items-center justify-between text-[0.65rem] uppercase tracking-[0.22em] text-white/75">
         <span className="rounded-full border border-white/20 bg-black/30 px-3 py-1 backdrop-blur-sm">
           {item.category}
           <span className="sr-only">: </span>
@@ -68,7 +68,7 @@ function WorkCard({ item, index }: { item: WorkItem; index: number }) {
           {String(index + 1).padStart(2, '0')}
         </span>
       </div>
-      <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
+      <div className="work-ui absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="font-display text-2xl font-semibold leading-tight tracking-heading text-white md:text-[1.75rem]">{item.title}</p>
           <p className="mt-1 text-xs uppercase tracking-[0.2em] text-white/65">
@@ -90,18 +90,17 @@ function ShowreelCard({ onOpen }: { onOpen: () => void }) {
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_50%,rgba(216,54,49,0.5),transparent_70%),linear-gradient(160deg,#1a0505,#050505)] transition-transform duration-[1.2s] ease-[var(--ease-cine)] group-hover:scale-105"
       />
-      {/* Letterbox bars */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[8%] bg-black" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[8%] bg-black" />
-      <span className="absolute left-5 top-[11%] text-[0.65rem] uppercase tracking-[0.3em] text-white/75" aria-hidden="true">
-        ● {showreelLabel}
+      <span className="work-ui absolute inset-x-5 top-5 flex text-[0.65rem] uppercase tracking-[0.22em] text-white/75" aria-hidden="true">
+        <span className="rounded-full border border-white/20 bg-black/30 px-3 py-1 backdrop-blur-sm">
+          <span className="text-red-soft">●</span> {showreelLabel}
+        </span>
       </span>
       <span className="absolute inset-0 flex items-center justify-center">
         <span className="relative flex size-20 items-center justify-center rounded-full bg-red text-white shadow-[0_0_60px_rgba(216,54,49,0.6)] transition-transform duration-500 group-hover:scale-110 md:size-24">
           <Play className="relative ml-1 size-7 fill-current" aria-hidden="true" />
         </span>
       </span>
-      <span className="absolute bottom-[11%] left-5 font-display text-2xl font-semibold tracking-heading text-white md:text-[1.75rem]">
+      <span className="work-ui absolute inset-x-5 bottom-5 font-display text-2xl font-semibold leading-tight tracking-heading text-white md:text-[1.75rem]">
         Play the showreel
       </span>
     </button>
@@ -121,7 +120,7 @@ function InstagramCard() {
         <span className="display block text-[clamp(2.25rem,3.4vw,3.25rem)] text-bone">
           More on <span className="text-red">Instagram</span>
         </span>
-        <span className="mt-5 flex items-center justify-between gap-4 text-sm font-medium text-bone/75">
+        <span className="work-ui mt-5 flex items-center justify-between gap-4 text-sm font-medium text-bone/75">
           {contact.instagramHandle}
           <span className="sr-only"> (opens in a new tab)</span>
           <span className="flex size-11 items-center justify-center rounded-full border border-white/20 transition-transform duration-500 group-hover:rotate-45">
@@ -136,9 +135,6 @@ function InstagramCard() {
 /* ------------------------------------------------------------------ */
 
 interface ScrollState {
-  /** 1-based scroll step and the number of steps (one step = one card). */
-  step: number
-  steps: number
   atStart: boolean
   atEnd: boolean
   progress: number
@@ -155,7 +151,7 @@ export function Work() {
   const reduced = usePrefersReducedMotion()
   const listId = useId()
   const scroller = useRef<HTMLUListElement>(null)
-  const [state, setState] = useState<ScrollState>({ step: 1, steps: 1, atStart: true, atEnd: false, progress: 0 })
+  const [state, setState] = useState<ScrollState>({ atStart: true, atEnd: false, progress: 0 })
   const [reelOpen, setReelOpen] = useState(false)
   // Load the modal chunk on first open, then keep it mounted so exit animations play.
   const [reelLoaded, setReelLoaded] = useState(false)
@@ -177,17 +173,18 @@ export function Work() {
     const el = scroller.current
     if (!el) return
     const max = el.scrollWidth - el.clientWidth
-    const size = stepSize()
-    const steps = Math.max(1, Math.ceil(max / size - 0.05) + 1)
     const atStart = el.scrollLeft <= 2
     const atEnd = el.scrollLeft >= max - 2
-    const step = atEnd ? steps : Math.min(steps, Math.round(el.scrollLeft / size) + 1)
-    setState((s) =>
-      s.step === step && s.steps === steps && s.atStart === atStart && s.atEnd === atEnd && Math.abs(s.progress - el.scrollLeft / Math.max(1, max)) < 0.002
-        ? s
-        : { step, steps, atStart, atEnd, progress: max > 0 ? el.scrollLeft / max : 0 },
-    )
-  }, [stepSize])
+    const progress = max > 0 ? el.scrollLeft / max : 0
+    setState((s) => (s.atStart === atStart && s.atEnd === atEnd && Math.abs(s.progress - progress) < 0.002 ? s : { atStart, atEnd, progress }))
+    // A card cut by the viewport edge (the peek card) hides its labels and arrow button, so no
+    // control is ever half visible; they fade back in once the card is fully on screen.
+    const vw = document.documentElement.clientWidth
+    for (const slide of slides()) {
+      const r = slide.getBoundingClientRect()
+      slide.toggleAttribute('data-peek', r.left < -1 || r.right > vw + 1)
+    }
+  }, [slides])
 
   useEffect(() => {
     const el = scroller.current
@@ -198,11 +195,11 @@ export function Work() {
       frame = requestAnimationFrame(measure)
     }
     // Shift + mouse wheel: some browsers report it as vertical (deltaY + shiftKey). Turn it
-    // into horizontal scrolling here, before the page-level smooth scroller sees it.
+    // into horizontal scrolling here, before the page-level smooth scroller sees it. At either
+    // end it is still swallowed, so a sideways gesture never scrolls the page vertically.
+    // A plain vertical wheel (no Shift) is never touched.
     const onWheel = (e: WheelEvent) => {
       if (!e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
-      const max = el.scrollWidth - el.clientWidth
-      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return
       e.preventDefault()
       e.stopPropagation()
       el.scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 16 : 1), behavior: 'auto' })
@@ -210,6 +207,7 @@ export function Work() {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    window.addEventListener('resize', onScroll)
     el.addEventListener('scroll', onScroll, { passive: true })
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => {
@@ -217,6 +215,7 @@ export function Work() {
       ro.disconnect()
       el.removeEventListener('scroll', onScroll)
       el.removeEventListener('wheel', onWheel)
+      window.removeEventListener('resize', onScroll)
     }
   }, [measure])
 
@@ -262,10 +261,9 @@ export function Work() {
   }
 
   const total = work.length + 2
-  const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
-    <section id="work" aria-labelledby="work-title" className="relative overflow-hidden bg-ink-2 py-20 md:py-24 lg:py-[clamp(4rem,8svh,6rem)]">
+    <section id="work" aria-labelledby="work-title" className="relative overflow-hidden bg-ink-2 py-20 md:py-24 lg:py-[clamp(3rem,7svh,5rem)]">
       <div className="shell flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
         <SectionHeader {...sections.work} id="work-title" />
         <Reveal delay={0.15} className="max-w-sm md:pb-2">
@@ -273,7 +271,7 @@ export function Work() {
         </Reveal>
       </div>
 
-      <Reveal y={24} className="mt-10 md:mt-12">
+      <Reveal y={24} className="mt-10 md:mt-12 lg:mt-10">
         <ul
           ref={scroller}
           id={listId}
@@ -297,21 +295,16 @@ export function Work() {
         </ul>
       </Reveal>
 
-      {/* Right padding keeps the arrows clear of the floating WhatsApp button. */}
-      <div className="shell mt-6 flex items-center gap-5 pr-16 md:mt-8 md:pr-24 min-[1600px]:pr-0">
-        <div className="h-px flex-1 bg-white/10" aria-hidden="true">
+      {/* Phones: arrows first (left), so they stay clear of the floating WhatsApp button and the
+          decorative progress line runs to the shell edge. md+: line first, arrows at the right,
+          with right padding for the floating button. */}
+      <div className="shell mt-6 flex flex-row-reverse items-center gap-5 md:mt-8 md:flex-row lg:mt-6 md:pr-24 min-[1600px]:pr-0">
+        <div className="h-px min-w-0 flex-1 bg-white/10" aria-hidden="true">
           <div
             className="h-full origin-left bg-red transition-transform duration-300 ease-out"
             style={{ transform: `scaleX(${Math.max(0.04, state.progress)})` }}
           />
         </div>
-        <p className="text-xs tabular-nums text-mute">
-          <span className="sr-only">Position </span>
-          <span className="text-bone">{pad(state.step)}</span>
-          <span aria-hidden="true"> / </span>
-          <span className="sr-only"> of </span>
-          {pad(state.steps)}
-        </p>
         <div className="flex gap-2">
           {(
             [

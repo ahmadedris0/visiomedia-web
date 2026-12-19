@@ -279,7 +279,8 @@
   }
   /* Slide widths are % of the shell width (the track's content box): about 1.15 cards on
      phones, 2 plus a peek on tablets, 3 plus a peek on desktop, capped by the viewport height
-     so the whole section stays about one screen tall. */
+     so the whole section, arrows included, fits one screen below the fixed nav (a nav jump
+     lands it at top 80px) on laptops. */
   .work-slide {
     flex: none;
     width: 88%;
@@ -296,8 +297,17 @@
   }
   @media (min-width: 1024px) {
     .work-slide {
-      width: min(calc((100% - 2 * var(--gap)) / 3.25), calc((100svh - 21rem) * 0.8));
+      width: min(calc((100% - 2 * var(--gap)) / 3.25), calc((100svh - 27rem) * 0.8));
     }
+  }
+
+  /* Card labels and arrow buttons fade out while their card is cut by the viewport edge
+     (data-peek is set by Work.tsx), so no control is ever half visible at rest. */
+  .work-ui {
+    transition: opacity 0.4s var(--ease-cine);
+  }
+  .work-slide[data-peek] .work-ui {
+    opacity: 0;
   }
 
   /* Film grain + vignette overlays */
@@ -393,7 +403,8 @@
   }
   .btn::before,
   .field-label,
-  .field-line {
+  .field-line,
+  .work-ui {
     transition-duration: 0.01ms;
   }
 }
