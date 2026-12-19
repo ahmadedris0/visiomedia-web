@@ -18,10 +18,16 @@ function Wordmark({ brand }: { brand: Brand }) {
     <li
       lang={brand.lang}
       dir={brand.lang === 'ar' ? 'rtl' : undefined}
-      className={`flex items-baseline gap-2 whitespace-nowrap px-10 text-3xl motion-reduce:px-5 md:motion-reduce:px-8 text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
+      className={`whitespace-nowrap px-10 text-3xl motion-reduce:px-5 md:motion-reduce:px-8 text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
     >
       {brand.name}
-      {brand.sub && <span className="text-[0.45em] font-normal not-italic uppercase tracking-[0.3em] text-mute">{brand.sub}</span>}
+      {/* Inline flow with a real space, so the text reads "Nawal Beirut", not "NawalBeirut". */}
+      {brand.sub && (
+        <>
+          {' '}
+          <span className="text-[0.45em] font-normal not-italic uppercase tracking-[0.3em] text-mute">{brand.sub}</span>
+        </>
+      )}
     </li>
   )
 }
