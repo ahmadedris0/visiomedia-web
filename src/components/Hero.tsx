@@ -74,6 +74,11 @@ export function Hero({ ready }: HeroProps) {
   }
 
   const show = ready || reduced
+  // Phones show only the first sentence of the subline (the rest stays for screen readers),
+  // so the CTA sits above the fold on short screens and nothing sits under the floating button.
+  const cut = hero.sub.indexOf('. ') + 1
+  const subLead = cut > 0 ? hero.sub.slice(0, cut) : hero.sub
+  const subRest = cut > 0 ? hero.sub.slice(cut + 1) : ''
 
   return (
     <section
@@ -109,9 +114,9 @@ export function Hero({ ready }: HeroProps) {
       <div className="grain" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
 
-      <motion.div className="shell relative flex flex-1 flex-col justify-end pb-8 pt-24 md:pb-8" style={{ y: contentY, opacity: contentOpacity }}>
+      <motion.div className="shell relative flex flex-1 flex-col justify-end pb-6 pt-20 sm:pb-8 sm:pt-24" style={{ y: contentY, opacity: contentOpacity }}>
         <motion.p
-          className="eyebrow mb-5 max-sm:items-start max-sm:before:mt-[0.35em] md:mb-6"
+          className="eyebrow mb-4 max-sm:items-start max-sm:before:mt-[0.35em] sm:mb-5 md:mb-6"
           initial={{ opacity: 0, y: 12 }}
           animate={show ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease, delay: 0.1 }}
@@ -154,31 +159,32 @@ export function Hero({ ready }: HeroProps) {
           </span>
         </h1>
 
-        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,30rem)_auto] lg:items-end lg:justify-start lg:gap-10">
+        <div className="mt-5 grid gap-5 sm:mt-8 sm:gap-8 md:mt-10 lg:grid-cols-[minmax(0,30rem)_auto] lg:items-end lg:justify-start lg:gap-10">
           <motion.p
             className="max-w-xl text-base text-bone/70 md:text-lg"
             initial={{ opacity: 0, y: 16 }}
             animate={show ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, ease, delay: 0.7 }}
           >
-            {hero.sub}
+            {subLead}
+            {subRest && <span className="max-sm:sr-only"> {subRest}</span>}
           </motion.p>
 
           <motion.div
-            className="grid gap-3 sm:flex sm:flex-wrap sm:items-center"
+            className="grid gap-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
             initial={{ opacity: 0, y: 16 }}
             animate={show ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, ease, delay: 0.85 }}
           >
             <Magnetic className="w-full sm:w-auto">
-              <a href="#contact" className="btn btn-primary btn-lg group w-full sm:w-auto">
+              <a href="#contact" className="btn btn-primary btn-lg group w-full max-sm:min-h-14 sm:w-auto">
                 Start a project
                 <ArrowRight className="transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Magnetic>
             <a
               href="#work"
-              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone sm:hidden"
+              className="group inline-flex min-h-12 items-center gap-3 justify-self-start px-2 text-sm font-medium text-bone/80 hover:text-bone sm:hidden"
             >
               <span className="flex size-10 items-center justify-center rounded-full border border-white/20 transition-transform duration-500 group-hover:scale-110">
                 <Play className="size-3.5 fill-current" aria-hidden="true" />
@@ -189,17 +195,17 @@ export function Hero({ ready }: HeroProps) {
         </div>
 
         <motion.div
-          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10 md:pr-24 lg:mt-8 min-[1800px]:pr-0"
+          className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:mt-10 sm:pt-5 sm:tracking-[0.28em] md:pr-24 lg:mt-8 min-[1800px]:pr-0"
           initial={{ opacity: 0 }}
           animate={show ? { opacity: 1 } : {}}
           transition={{ duration: 1, delay: 1.1 }}
         >
-          {/* Mobile: looping marquee so the row never wraps or hides under the floating button. */}
+          {/* Mobile: looping marquee so the row never wraps; it ends before the floating button. */}
           <Marquee
             duration={14}
             compact
             controlLabel="focus areas"
-            className="min-w-0 flex-1 pl-8 motion-reduce:pl-0 motion-reduce:pr-20 sm:hidden"
+            className="min-w-0 flex-1 pl-8 pr-16 motion-reduce:pl-0 motion-reduce:pr-20 sm:hidden"
             staticClassName="justify-start [&>ul]:gap-y-2"
             trackClassName="[mask-image:linear-gradient(90deg,black_80%,transparent)]"
           >
