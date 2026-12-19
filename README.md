@@ -18,7 +18,8 @@ npm run preview   # serve the production build
 - **WhatsApp message format:** `src/lib/whatsapp.ts`
 - **Colors, fonts, buttons, form fields:** `src/index.css` (`@theme` tokens + component classes)
 - Sections live in `src/components/`, shared UI in `src/components/ui/`, hooks in `src/hooks/`.
-- Logo/favicon: `public/logo.png`, `public/logo-alpha.png` (transparent, used in the nav), `public/mark.png`.
+- Logo/favicon: nav logo `public/logo-nav.webp` + `logo-nav.png` (fallback), favicons `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png`. Masters: `public/logo.png` (also the share image), `public/logo-alpha.png`, `public/mark.png`.
+- **Security headers:** `vercel.json` (Vercel) and `public/_headers` (Netlify); keep them in sync. Extend the CSP if you embed a new third-party origin.
 
 Contact is WhatsApp-only (no email anywhere). The form opens `wa.me/96171717915?text=…`
 in a new tab. When the new tab can't be confirmed (pop-up blocked, or a sandboxed preview

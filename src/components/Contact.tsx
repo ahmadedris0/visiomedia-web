@@ -116,13 +116,14 @@ export function Contact() {
                     href={whatsappUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1 font-semibold text-bone hover:text-red-soft"
+                    className="group -my-2 inline-flex min-h-11 items-center gap-1 font-semibold text-bone hover:text-red-soft"
                   >
                     {contact.phoneDisplay}
                     <ArrowUpRight
                       className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
+                    <span className="sr-only"> on WhatsApp (opens in a new tab)</span>
                   </a>
                 </dd>
               </div>
@@ -136,6 +137,7 @@ export function Contact() {
                     className="-my-2 inline-flex min-h-11 items-center gap-2 font-semibold text-bone hover:text-red-soft"
                   >
                     <InstagramIcon className="size-4" /> {contact.instagramHandle}
+                    <span className="sr-only"> on Instagram (opens in a new tab)</span>
                   </a>
                 </dd>
               </div>
