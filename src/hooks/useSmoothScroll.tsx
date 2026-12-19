@@ -17,16 +17,51 @@ function focusTarget(target: HTMLElement | null) {
 }
 
 /**
+ * Deep link on first load: sections above the target (pinned Work track, fonts) settle
+ * after the first render, so keep the target in place while the layout grows, until the
+ * visitor scrolls themselves or a few seconds pass. Returns a function that stops following.
+ */
+function followInitialHash(align: (target: HTMLElement) => void): () => void {
+  const initial = hashTarget(window.location.hash)
+  if (!initial) return () => {}
+  const run = () => align(initial)
+  const ro = new ResizeObserver(run)
+  const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+  let frame = 0
+  let stopped = false
+  const stop = () => {
+    stopped = true
+    ro.disconnect()
+    window.clearTimeout(timer)
+    cancelAnimationFrame(frame)
+    for (const t of events) window.removeEventListener(t, stop)
+  }
+  const timer = window.setTimeout(stop, 4000)
+  for (const t of events) window.addEventListener(t, stop, { passive: true })
+  ro.observe(document.body)
+  frame = requestAnimationFrame(run)
+  // Web fonts change line heights and wrapping: align once more when they are in.
+  void document.fonts?.ready.then(() => {
+    if (!stopped && hashTarget(window.location.hash) === initial) frame = requestAnimationFrame(run)
+  })
+  return stop
+}
+
+/**
  * Runs Lenis smooth scrolling (disabled under prefers-reduced-motion, where native
- * anchors + CSS scroll-padding take over). In-page links (href="#id") are smoothly
- * scrolled, focus moves to the target and the URL hash is updated with pushState, so
- * deep links and the Back button keep working.
+ * anchors + CSS scroll-padding take over; a deep link is still re-aligned after render,
+ * because the browser jumps to it before React has drawn the section). In-page links
+ * (href="#id") are smoothly scrolled, focus moves to the target and the URL hash is
+ * updated with pushState, so deep links and the Back button keep working.
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion()
 
   useEffect(() => {
-    if (reduced) return
+    if (reduced) {
+      // Native scrolling: scrollIntoView honours the CSS scroll-padding-top for the fixed nav.
+      return followInitialHash((target) => target.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    }
     const instance = new Lenis({ autoRaf: true, lerp: 0.1 })
     lenisStore.set(instance)
 
@@ -51,28 +86,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       instance.scrollTo(hashTarget(window.location.hash) ?? 0, { duration: 1.1, force: true })
     }
 
-    // Deep link on first load: sections above the target (pinned Work track, fonts) settle
-    // after the first render, so keep the target in place while the layout grows, until
-    // the visitor scrolls themselves or a few seconds pass.
-    const initial = hashTarget(window.location.hash)
-    let stopFollowing = () => {}
-    if (initial) {
-      const align = () => {
-        instance.resize() // refresh Lenis' scroll limit before jumping, or it clamps to the old height
-        instance.scrollTo(initial, { immediate: true, force: true })
-      }
-      const ro = new ResizeObserver(align)
-      const stop = () => {
-        ro.disconnect()
-        window.clearTimeout(timer)
-        for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) window.removeEventListener(t, stop)
-      }
-      const timer = window.setTimeout(stop, 4000)
-      for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) window.addEventListener(t, stop, { passive: true })
-      ro.observe(document.body)
-      requestAnimationFrame(align)
-      stopFollowing = stop
-    }
+    const stopFollowing = followInitialHash((target) => {
+      instance.resize() // refresh Lenis' scroll limit before jumping, or it clamps to the old height
+      instance.scrollTo(target, { immediate: true, force: true })
+    })
 
     document.addEventListener('click', onClick)
     window.addEventListener('popstate', onPop)
