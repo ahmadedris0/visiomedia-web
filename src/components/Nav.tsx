@@ -10,6 +10,17 @@ import { InstagramIcon, WhatsAppIcon } from './ui/Icons'
 import { Magnetic } from './ui/Magnetic'
 
 const ease = [0.22, 1, 0.36, 1] as const
+const base = import.meta.env.BASE_URL
+
+/** Nav wordmark: 348px-wide WebP (about 2x its display size) with a PNG fallback. */
+function Logo({ className }: { className: string }) {
+  return (
+    <picture>
+      <source srcSet={`${base}logo-nav.webp`} type="image/webp" />
+      <img src={`${base}logo-nav.png`} alt="" width={348} height={86} className={className} />
+    </picture>
+  )
+}
 const sectionIds = navItems.map((n) => n.id)
 
 export function Nav() {
@@ -61,7 +72,7 @@ export function Nav() {
         >
           <div className="shell flex h-[72px] items-center justify-between gap-6">
             <a href="#top" className="relative z-[2] flex min-h-11 shrink-0 items-center rounded-md" aria-label="VisioMedia Production, back to top">
-              <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto md:h-9" />
+              <Logo className="h-8 w-auto md:h-9" />
             </a>
 
             <nav aria-label="Primary" className="hidden lg:block">
@@ -152,7 +163,7 @@ export function Nav() {
             {/* Close button inside the dialog so the focus trap contains it. */}
             <div className="shell relative flex h-[72px] items-center justify-between">
               <a href="#top" onClick={close} className="flex min-h-11 items-center rounded-md" aria-label="VisioMedia Production, back to top">
-                <img src={`${import.meta.env.BASE_URL}logo-alpha.png`} alt="" width={694} height={172} className="h-8 w-auto" />
+                <Logo className="h-8 w-auto" />
               </a>
               <button
                 type="button"

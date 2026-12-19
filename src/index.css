@@ -17,6 +17,7 @@
 
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Syne', 'Syne Fallback', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-serif: 'Cormorant Garamond', ui-serif, Georgia, serif;
   --font-arabic: 'Noto Kufi Arabic Variable', 'Noto Kufi Arabic', 'Geeza Pro', Tahoma, sans-serif;
 
   --ease-cine: cubic-bezier(0.22, 1, 0.36, 1);
@@ -48,12 +49,14 @@
   descent-override: 22.5%;
   line-gap-override: 0%;
 }
+/* Syne 800 is far wider than Arial: size-adjust matches its advance widths (measured),
+   and the overrides scale back down so line boxes match Syne's 0.93/0.28 em metrics. */
 @font-face {
   font-family: 'Syne Fallback';
   src: local('Arial'), local('Helvetica'), local('Liberation Sans');
-  size-adjust: 112%;
-  ascent-override: 84%;
-  descent-override: 25%;
+  size-adjust: 175%;
+  ascent-override: 53%;
+  descent-override: 16%;
   line-gap-override: 0%;
 }
 
