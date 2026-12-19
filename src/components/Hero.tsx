@@ -9,7 +9,7 @@ import {
 import { Play } from 'lucide-react'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { hero } from '../data/content'
-import { useFinePointer, usePrefersReducedMotion } from '../hooks/useMediaQuery'
+import { useFinePointer, useMediaQuery, usePrefersReducedMotion } from '../hooks/useMediaQuery'
 import { whatsappUrl } from '../lib/whatsapp'
 import { Aperture } from './ui/Aperture'
 import { WhatsAppIcon } from './ui/Icons'
@@ -29,6 +29,8 @@ export function Hero({ ready }: HeroProps) {
   const ref = useRef<HTMLElement>(null)
   const reduced = usePrefersReducedMotion()
   const fine = useFinePointer()
+  // Pointer parallax only from xl up: below 1280px the lens sits too close to the CTAs.
+  const wide = useMediaQuery('(min-width: 1280px)')
 
   // Intro: iris opens once the hero is revealed.
   const intro = useMotionValue(reduced ? 1 : 0)
@@ -56,12 +58,18 @@ export function Hero({ ready }: HeroProps) {
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 60, damping: 18 })
   const sy = useSpring(my, { stiffness: 60, damping: 18 })
-  const lensX = useTransform(sx, (v) => v * 18)
-  const lensYMouse = useTransform(sy, (v) => v * 14)
-  const lensRotate = useTransform(sx, (v) => v * 6)
+  const lensX = useTransform(sx, (v) => v * 12)
+  const lensYMouse = useTransform(sy, (v) => v * 10)
+  const lensRotate = useTransform(sx, (v) => v * 4)
+
+  useEffect(() => {
+    if (wide) return
+    mx.set(0)
+    my.set(0)
+  }, [wide, mx, my])
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
-    if (!fine || reduced) return
+    if (!fine || reduced || !wide) return
     const r = e.currentTarget.getBoundingClientRect()
     mx.set(((e.clientX - r.left) / r.width - 0.5) * 2)
     my.set(((e.clientY - r.top) / r.height - 0.5) * 2)
@@ -86,7 +94,7 @@ export function Hero({ ready }: HeroProps) {
       {/* Lens */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[-20vw] lg:top-[44%] lg:w-[44vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
+        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[max(-20vw,-384px)] lg:top-[44%] lg:w-[44vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
         style={{ y: lensY, scale: lensScale }}
       >
         <motion.div style={{ x: lensX, y: lensYMouse, rotate: lensRotate }}>
@@ -126,7 +134,11 @@ export function Hero({ ready }: HeroProps) {
             {hero.titleLines.map((line, li) => (
               <span key={li} className={`block whitespace-nowrap ${lineIndent[li] ?? ''}`}>
                 {line.map((word, wi) => (
-                  <span key={wi} className="inline-block overflow-hidden pb-[0.06em] -mb-[0.06em] align-bottom">
+                  <span
+                    key={wi}
+                    // Accent words are slanted (synthetic italic): extra right room so the mask never clips them.
+                    className={`inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom ${word.accent ? 'pr-[0.12em] -mr-[0.12em]' : ''}`}
+                  >
                     <motion.span
                       className={`inline-block will-change-transform ${word.accent ? 'font-display italic text-red' : ''}`}
                       initial={{ y: '115%', rotate: 4 }}
@@ -192,7 +204,8 @@ export function Hero({ ready }: HeroProps) {
             duration={14}
             compact
             controlLabel="focus areas"
-            className="min-w-0 flex-1 pl-8 sm:hidden"
+            className="min-w-0 flex-1 pl-8 motion-reduce:pl-0 motion-reduce:pr-20 sm:hidden"
+            staticClassName="justify-start [&>ul]:gap-y-2"
             trackClassName="[mask-image:linear-gradient(90deg,black_80%,transparent)]"
           >
             <ul className="flex shrink-0 gap-x-4 whitespace-nowrap pr-4" aria-label="Focus">
