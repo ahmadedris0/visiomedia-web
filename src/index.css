@@ -264,10 +264,14 @@
   .field {
     position: relative;
   }
+  /* Wraps input + floating label + underline so the error text sits below the line. */
+  .field-control {
+    position: relative;
+  }
   .field-input {
     width: 100%;
     border: 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.18);
+    border-bottom: 1px solid rgb(255 255 255 / 0.42); /* >= 3:1 against the form panel */
     background: transparent;
     color: var(--color-bone);
     padding: 1.6rem 0 0.7rem;

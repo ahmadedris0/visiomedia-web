@@ -18,11 +18,33 @@ export function whatsappUrl(text?: string): string {
   return text ? `${WHATSAPP_BASE}?text=${encodeURIComponent(text)}` : WHATSAPP_BASE
 }
 
+export type OpenResult = 'opened' | 'unconfirmed'
+
 /**
- * Opens WhatsApp in a new tab via a temporary link click (works inside sandboxed
- * frames where window.open is refused). Falls back to same-tab navigation.
+ * Opens WhatsApp in a new tab and reports whether that could be confirmed.
+ *
+ * 1. `window.open` returns the new window when it really opened: 'opened'.
+ * 2. If it returns null or throws (pop-up blocker, or a sandboxed frame that refuses
+ *    `window.open`), fall back to clicking a temporary `<a target=_blank>`, which
+ *    sandboxed frames such as the claude.ai preview still allow. That click cannot
+ *    be confirmed, so the result is 'unconfirmed' and the caller should keep the
+ *    user's message and show a link they can tap themselves.
  */
-export function openWhatsApp(url: string): 'new-tab' | 'same-tab' {
+export function openWhatsApp(url: string): OpenResult {
+  try {
+    const win = window.open(url, '_blank')
+    if (win) {
+      // Equivalent of rel="noopener" for a window we opened ourselves.
+      try {
+        win.opener = null
+      } catch {
+        /* cross-origin already: nothing to clear */
+      }
+      return 'opened'
+    }
+  } catch {
+    /* refused: fall through to the link click */
+  }
   try {
     const a = document.createElement('a')
     a.href = url
@@ -31,9 +53,8 @@ export function openWhatsApp(url: string): 'new-tab' | 'same-tab' {
     document.body.appendChild(a)
     a.click()
     a.remove()
-    return 'new-tab'
   } catch {
-    window.location.href = url
-    return 'same-tab'
+    /* ignore: the caller shows a visible link */
   }
+  return 'unconfirmed'
 }

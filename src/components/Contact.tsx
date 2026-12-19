@@ -13,11 +13,18 @@ type Errors = Partial<Record<FieldName, string>>
 
 const initial: Values = { name: '', projectType: '', message: '' }
 
+const NAME_MAX = 100
+const MESSAGE_MAX = 1500
+
 function validate(v: Values): Errors {
   const e: Errors = {}
-  if (v.name.trim().length < 2) e.name = 'Please enter your name.'
+  const name = v.name.trim()
+  const message = v.message.trim()
+  if (name.length < 2) e.name = 'Please enter your name.'
+  else if (name.length > NAME_MAX) e.name = `Please keep your name under ${NAME_MAX} characters.`
   if (!v.projectType) e.projectType = 'Please choose a project type.'
-  if (v.message.trim().length < 10) e.message = 'Tell us a little more (at least 10 characters).'
+  if (message.length < 10) e.message = 'Tell us a little more (at least 10 characters).'
+  else if (message.length > MESSAGE_MAX) e.message = `Please keep your message under ${MESSAGE_MAX} characters.`
   return e
 }
 
@@ -26,7 +33,9 @@ export function Contact() {
   const [values, setValues] = useState<Values>(initial)
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<{ text: string; tone: 'success' | 'info' } | null>(null)
+  // Set when WhatsApp could not be confirmed open: show a link the user can tap, keep their message.
+  const [needsManualOpen, setNeedsManualOpen] = useState(false)
   const refs = {
     name: useRef<HTMLInputElement>(null),
     projectType: useRef<HTMLSelectElement>(null),
@@ -50,18 +59,23 @@ export function Contact() {
       refs[firstInvalid].current?.focus()
       return
     }
-    const url = whatsappUrl(buildInquiryText(values))
-    const mode = openWhatsApp(url)
-    if (mode === 'new-tab') {
-      setToast('WhatsApp opened in a new tab with your message ready to send.')
+    const result = openWhatsApp(whatsappUrl(buildInquiryText(values)))
+    if (result === 'opened') {
+      setToast({ text: 'WhatsApp opened in a new tab with your message ready to send.', tone: 'success' })
+      setNeedsManualOpen(false)
       setValues(initial)
       setSubmitted(false)
+    } else {
+      setToast({ text: "We couldn't confirm WhatsApp opened. Your message is kept: use the button below.", tone: 'info' })
+      setNeedsManualOpen(true)
     }
   }
 
   const fieldId = (f: FieldName) => `${uid}-${f}`
   const errId = (f: FieldName) => `${uid}-${f}-error`
-  const describedBy = (f: FieldName) => (errors[f] ? errId(f) : undefined)
+  const countId = `${uid}-message-count`
+  const describedBy = (f: FieldName, ...extra: string[]) => [errors[f] ? errId(f) : '', ...extra].filter(Boolean).join(' ') || undefined
+  const manualUrl = needsManualOpen ? whatsappUrl(buildInquiryText(values)) : null
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-24 md:py-36">
@@ -80,14 +94,14 @@ export function Contact() {
             </p>
           </Reveal>
           <h2 id="contact-title" className="display mt-6 text-[clamp(2.6rem,5.6vw,6rem)] text-bone">
-            <MaskText text={sections.contact.title} />
+            <MaskText text={contactSection.title} />
           </h2>
           <Reveal delay={0.15}>
             <p className="mt-8 max-w-lg text-lg text-bone/65">{contactSection.body}</p>
           </Reveal>
           <Reveal delay={0.25} className="mt-10">
             <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg">
                 <WhatsAppIcon /> Chat on WhatsApp
               </a>
             </Magnetic>
@@ -98,16 +112,29 @@ export function Contact() {
               <div className="bg-ink p-5">
                 <dt className="text-xs uppercase tracking-[0.22em] text-mute">WhatsApp / Phone</dt>
                 <dd className="mt-2">
-                  <a href={whatsappUrl()} target="_blank" rel="noopener" className="group inline-flex items-center gap-1 font-semibold text-bone hover:text-red">
+                  <a
+                    href={whatsappUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1 font-semibold text-bone hover:text-red-soft"
+                  >
                     {contact.phoneDisplay}
-                    <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    <ArrowUpRight
+                      className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </a>
                 </dd>
               </div>
               <div className="bg-ink p-5">
                 <dt className="text-xs uppercase tracking-[0.22em] text-mute">Instagram</dt>
                 <dd className="mt-2">
-                  <a href={contact.instagramUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-semibold text-bone hover:text-red">
+                  <a
+                    href={contact.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="-my-2 inline-flex min-h-11 items-center gap-2 font-semibold text-bone hover:text-red-soft"
+                  >
                     <InstagramIcon className="size-4" /> {contact.instagramHandle}
                   </a>
                 </dd>
@@ -144,24 +171,27 @@ export function Contact() {
 
             <div className="mt-8 flex flex-col gap-7">
               <div className="field">
-                <input
-                  ref={refs.name}
-                  id={fieldId('name')}
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder=" "
-                  required
-                  value={values.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  aria-invalid={errors.name ? true : undefined}
-                  aria-describedby={describedBy('name')}
-                  className="field-input peer"
-                />
-                <label htmlFor={fieldId('name')} className="field-label">
-                  Your name
-                </label>
-                <span className="field-line" aria-hidden="true" />
+                <div className="field-control">
+                  <input
+                    ref={refs.name}
+                    id={fieldId('name')}
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder=" "
+                    required
+                    maxLength={NAME_MAX}
+                    value={values.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    aria-invalid={errors.name ? true : undefined}
+                    aria-describedby={describedBy('name')}
+                    className="field-input peer"
+                  />
+                  <label htmlFor={fieldId('name')} className="field-label">
+                    Your name
+                  </label>
+                  <span className="field-line" aria-hidden="true" />
+                </div>
                 {errors.name && (
                   <p id={errId('name')} className="mt-2 text-sm text-red-soft">
                     {errors.name}
@@ -170,29 +200,31 @@ export function Contact() {
               </div>
 
               <div className="field" data-filled={values.projectType ? 'true' : 'false'}>
-                <select
-                  ref={refs.projectType}
-                  id={fieldId('projectType')}
-                  name="projectType"
-                  required
-                  value={values.projectType}
-                  onChange={(e) => update('projectType', e.target.value)}
-                  aria-invalid={errors.projectType ? true : undefined}
-                  aria-describedby={describedBy('projectType')}
-                  className="field-input min-w-0 pr-8 [&>option]:bg-ink-3 [&>option]:text-bone"
-                >
-                  <option value="" disabled hidden></option>
-                  {contactSection.projectTypes.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                <label htmlFor={fieldId('projectType')} className="field-label">
-                  Project type
-                </label>
-                <span className="field-line" aria-hidden="true" />
-                <ChevronDown className="pointer-events-none absolute right-0 top-7 size-4 text-mute" aria-hidden="true" />
+                <div className="field-control">
+                  <select
+                    ref={refs.projectType}
+                    id={fieldId('projectType')}
+                    name="projectType"
+                    required
+                    value={values.projectType}
+                    onChange={(e) => update('projectType', e.target.value)}
+                    aria-invalid={errors.projectType ? true : undefined}
+                    aria-describedby={describedBy('projectType')}
+                    className="field-input min-w-0 pr-8 [&>option]:bg-ink-3 [&>option]:text-bone"
+                  >
+                    <option value="" disabled hidden></option>
+                    {contactSection.projectTypes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                  <label htmlFor={fieldId('projectType')} className="field-label">
+                    Project type
+                  </label>
+                  <span className="field-line" aria-hidden="true" />
+                  <ChevronDown className="pointer-events-none absolute right-0 top-7 size-4 text-mute" aria-hidden="true" />
+                </div>
                 {errors.projectType && (
                   <p id={errId('projectType')} className="mt-2 text-sm text-red-soft">
                     {errors.projectType}
@@ -201,39 +233,59 @@ export function Contact() {
               </div>
 
               <div className="field">
-                <textarea
-                  ref={refs.message}
-                  id={fieldId('message')}
-                  name="message"
-                  rows={4}
-                  placeholder=" "
-                  required
-                  value={values.message}
-                  onChange={(e) => update('message', e.target.value)}
-                  aria-invalid={errors.message ? true : undefined}
-                  aria-describedby={describedBy('message')}
-                  className="field-input resize-none"
-                />
-                <label htmlFor={fieldId('message')} className="field-label">
-                  Tell us about your project
-                </label>
-                <span className="field-line" aria-hidden="true" />
-                {errors.message && (
-                  <p id={errId('message')} className="mt-2 text-sm text-red-soft">
-                    {errors.message}
+                <div className="field-control">
+                  <textarea
+                    ref={refs.message}
+                    id={fieldId('message')}
+                    name="message"
+                    rows={4}
+                    placeholder=" "
+                    required
+                    maxLength={MESSAGE_MAX}
+                    value={values.message}
+                    onChange={(e) => update('message', e.target.value)}
+                    aria-invalid={errors.message ? true : undefined}
+                    aria-describedby={describedBy('message', countId)}
+                    className="field-input resize-none"
+                  />
+                  <label htmlFor={fieldId('message')} className="field-label">
+                    Tell us about your project
+                  </label>
+                  <span className="field-line" aria-hidden="true" />
+                </div>
+                <div className="mt-2 flex items-start justify-between gap-4">
+                  {errors.message ? (
+                    <p id={errId('message')} className="text-sm text-red-soft">
+                      {errors.message}
+                    </p>
+                  ) : (
+                    <span />
+                  )}
+                  <p
+                    id={countId}
+                    className={`shrink-0 text-xs tabular-nums ${values.message.length >= MESSAGE_MAX ? 'text-red-soft' : 'text-mute'}`}
+                  >
+                    {values.message.length} / {MESSAGE_MAX}
+                    <span className="sr-only"> characters</span>
                   </p>
-                )}
+                </div>
               </div>
             </div>
 
             <button type="submit" className="btn btn-primary btn-lg mt-10 w-full">
               <WhatsAppIcon /> Send via WhatsApp
             </button>
+            {manualUrl && (
+              <a href={manualUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost mt-3 w-full">
+                <WhatsAppIcon /> Open WhatsApp with your message
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
             <p className="mt-4 text-center text-xs text-mute">The conversation continues on WhatsApp, no email needed.</p>
           </form>
         </Reveal>
       </div>
-      <Toast message={toast} onDismiss={dismiss} />
+      <Toast message={toast?.text ?? null} tone={toast?.tone} onDismiss={dismiss} />
     </section>
   )
 }

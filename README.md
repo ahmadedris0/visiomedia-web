@@ -21,7 +21,10 @@ npm run preview   # serve the production build
 - Logo/favicon: `public/logo.png`, `public/logo-alpha.png` (transparent, used in the nav), `public/mark.png`.
 
 Contact is WhatsApp-only (no email anywhere). The form opens `wa.me/96171717915?text=…`
-in a new tab, or in the same tab if pop-ups are blocked.
+in a new tab. When the new tab can't be confirmed (pop-up blocked, or a sandboxed preview
+frame), the form keeps the message, says so in a notice and shows an
+"Open WhatsApp with your message" button the visitor can tap. Name is capped at 100
+characters and the message at 1,500 (with a live counter).
 
 ## TODO
 

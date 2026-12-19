@@ -87,7 +87,7 @@ export const sections = {
     intro: 'A clear, collaborative path from the first conversation to the files on your screen.',
   },
   about: { index: '04', label: 'About', title: 'A production house built around the eye.' },
-  contact: { index: '05', label: 'Contact', title: 'Your Zero to Hero journey starts now.' },
+  contact: { index: '05', label: 'Contact', title: "Let's make it happen." },
 } satisfies Record<SectionId, SectionCopy>
 
 export const brandsHeading = "Brands we've worked with"
@@ -317,7 +317,8 @@ export const about = {
 /* Contact section                                                     */
 /* ------------------------------------------------------------------ */
 export const contactSection = {
-  title: 'Your Zero to Hero journey starts now.',
+  // Placeholder copy written by Claude; the owner may rewrite it.
+  title: "Let's make it happen.",
   body: 'Tell us about your project, timeline and budget. The form opens WhatsApp with your message ready to send.',
   projectTypes: [
     'Beauty / Product Commercial',
