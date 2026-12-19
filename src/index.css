@@ -49,14 +49,17 @@
   descent-override: 22.5%;
   line-gap-override: 0%;
 }
-/* Syne 800 is far wider than Arial: size-adjust matches its advance widths (measured),
-   and the overrides scale back down so line boxes match Syne's 0.93/0.28 em metrics. */
+/* Syne Fallback: Arial bold scaled so its caps are close to Syne 800's (cap height 0.64 em vs
+   Arial's 0.69 em; 100% errs slightly large because Syne is ~1.6x wider). The overrides give
+   line boxes Syne's own 0.93/0.28 em ascent/descent, so glyphs fit the word masks and the
+   lines do not move when Syne (preloaded) swaps in. Do not size-adjust to match widths:
+   that made glyphs ~1.25 em tall, clipped by the masks and overlapping lines. */
 @font-face {
   font-family: 'Syne Fallback';
   src: local('Arial'), local('Helvetica'), local('Liberation Sans');
-  size-adjust: 175%;
-  ascent-override: 53%;
-  descent-override: 16%;
+  size-adjust: 100%;
+  ascent-override: 93%;
+  descent-override: 28%;
   line-gap-override: 0%;
 }
 
