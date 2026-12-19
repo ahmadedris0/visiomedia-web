@@ -17,7 +17,8 @@ import { Magnetic } from './ui/Magnetic'
 import { Marquee } from './ui/Marquee'
 
 const ease = [0.22, 1, 0.36, 1] as const
-const lineIndent = ['', 'lg:pl-[14vw]', '', 'lg:pl-[7vw]']
+// Indents are in em so they scale with the headline and stay clear of the iris.
+const lineIndent = ['', 'lg:pl-[1.8em]', 'lg:pl-[0.9em]', '']
 
 interface HeroProps {
   /** Becomes true when the preloader lifts (or immediately when it is skipped). */
@@ -55,8 +56,8 @@ export function Hero({ ready }: HeroProps) {
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 60, damping: 18 })
   const sy = useSpring(my, { stiffness: 60, damping: 18 })
-  const lensX = useTransform(sx, (v) => v * 28)
-  const lensYMouse = useTransform(sy, (v) => v * 22)
+  const lensX = useTransform(sx, (v) => v * 18)
+  const lensYMouse = useTransform(sy, (v) => v * 14)
   const lensRotate = useTransform(sx, (v) => v * 6)
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
@@ -85,7 +86,7 @@ export function Hero({ ready }: HeroProps) {
       {/* Lens */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[-17vw] lg:top-1/2 lg:w-[50vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
+        className="pointer-events-none absolute -z-10 left-1/2 top-[38%] w-[118vw] max-w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-30 md:opacity-50 lg:left-auto lg:right-[-20vw] lg:top-[44%] lg:w-[44vw] lg:max-w-[860px] lg:translate-x-0 lg:opacity-100"
         style={{ y: lensY, scale: lensScale }}
       >
         <motion.div style={{ x: lensX, y: lensYMouse, rotate: lensRotate }}>
@@ -109,10 +110,17 @@ export function Hero({ ready }: HeroProps) {
           animate={show ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease, delay: 0.1 }}
         >
-          {hero.eyebrow}
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <span>{hero.eyebrow[0]}</span>
+            <span aria-hidden="true" className="max-sm:hidden">
+              ·
+            </span>
+            <span className="sr-only">, </span>
+            <span className="whitespace-nowrap">{hero.eyebrow[1]}</span>
+          </span>
         </motion.p>
 
-        <h1 id="hero-title" className="display text-[10.4vw] text-bone sm:text-[clamp(3.1rem,7.6vw,8.25rem)]">
+        <h1 id="hero-title" className="display text-[10.4vw] text-bone sm:text-[clamp(3.1rem,7.6vw,8.25rem)] lg:text-[length:max(4.5rem,min(7.4vw,calc((100svh_-_27rem)/3.7),8rem))]">
           <span className="sr-only">Your Zero to Hero journey starts now.</span>
           <span aria-hidden="true" className="block">
             {hero.titleLines.map((line, li) => (
@@ -135,7 +143,7 @@ export function Hero({ ready }: HeroProps) {
           </span>
         </h1>
 
-        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,24rem)_auto] lg:items-end lg:justify-start lg:gap-10">
+        <div className="mt-8 grid gap-8 md:mt-10 lg:grid-cols-[minmax(0,30rem)_auto] lg:items-end lg:justify-start lg:gap-10">
           <motion.p
             className="max-w-xl text-base text-bone/70 md:text-lg"
             initial={{ opacity: 0, y: 16 }}
@@ -146,24 +154,24 @@ export function Hero({ ready }: HeroProps) {
           </motion.p>
 
           <motion.div
-            className="flex flex-wrap items-center gap-3"
+            className="grid gap-3 sm:flex sm:flex-wrap sm:items-center"
             initial={{ opacity: 0, y: 16 }}
             animate={show ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, ease, delay: 0.85 }}
           >
-            <Magnetic>
-              <a href={whatsappUrl()} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
+            <Magnetic className="w-full sm:w-auto">
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-lg w-full sm:w-auto">
                 <WhatsAppIcon /> Chat on WhatsApp
               </a>
             </Magnetic>
-            <Magnetic>
-              <a href="#contact" className="btn btn-ghost btn-lg">
+            <Magnetic className="w-full sm:w-auto">
+              <a href="#contact" className="btn btn-ghost btn-lg w-full sm:w-auto">
                 Start a project
               </a>
             </Magnetic>
             <a
               href="#work"
-              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone lg:hidden"
+              className="group inline-flex min-h-12 items-center gap-3 px-2 text-sm font-medium text-bone/80 hover:text-bone sm:hidden"
             >
               <span className="flex size-10 items-center justify-center rounded-full border border-white/20 transition-transform duration-500 group-hover:scale-110">
                 <Play className="size-3.5 fill-current" aria-hidden="true" />
@@ -174,7 +182,7 @@ export function Hero({ ready }: HeroProps) {
         </div>
 
         <motion.div
-          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10"
+          className="mt-10 flex items-center justify-between border-t border-white/10 pt-5 text-[0.7rem] uppercase tracking-[0.2em] text-mute sm:tracking-[0.28em] md:mt-10 md:pr-24 lg:mt-8 min-[1800px]:pr-0"
           initial={{ opacity: 0 }}
           animate={show ? { opacity: 1 } : {}}
           transition={{ duration: 1, delay: 1.1 }}
@@ -192,7 +200,7 @@ export function Hero({ ready }: HeroProps) {
               <li key={f}>{f}</li>
             ))}
           </ul>
-          <a href="#work" className="hidden items-center gap-3 hover:text-bone sm:inline-flex">
+          <a href="#work" className="hidden min-h-11 items-center gap-3 hover:text-bone sm:inline-flex">
             <span>View work</span>
             <span className="relative flex h-9 w-5 justify-center overflow-hidden rounded-full border border-white/25">
               <motion.span

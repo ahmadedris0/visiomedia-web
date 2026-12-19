@@ -96,7 +96,8 @@ export const brandsHeading = "Brands we've worked with"
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 export const hero = {
-  eyebrow: `${site.descriptor} · ${contact.location}`,
+  /** Rendered as two groups; the separator is hidden when they wrap onto two lines (mobile). */
+  eyebrow: [site.descriptor, contact.location],
   /** Each entry renders on its own line; `accent` words are set in red italic. */
   titleLines: [
     [{ text: 'Your' }, { text: 'Zero' }],
