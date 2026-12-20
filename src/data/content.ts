@@ -256,8 +256,7 @@ export interface Brand {
   name: string
   /** Optional second word set lighter. */
   sub?: string
-  style: 'caps' | 'serif' | 'script' | 'spaced' | 'arabic'
-  lang?: 'ar'
+  style: 'caps' | 'serif' | 'script' | 'spaced' | 'lower' | 'light'
 }
 
 // TODO (owner must confirm): client list taken from Instagram highlights. Confirm each
@@ -267,7 +266,8 @@ export const brands: readonly Brand[] = [
   { name: 'Ruban Rouge', style: 'serif' },
   { name: 'Nawal', sub: 'Beirut', style: 'spaced' },
   { name: 'Edeeva', sub: 'Jewelry', style: 'script' },
-  { name: 'رحلة حنظلة', style: 'arabic', lang: 'ar' },
+  { name: 'nidmi', style: 'lower' },
+  { name: 'SkinDust', style: 'light' },
 ]
 
 /* ------------------------------------------------------------------ */

@@ -10,14 +10,14 @@ const styleClass: Record<Brand['style'], string> = {
   serif: 'font-serif italic tracking-tight',
   script: 'font-serif italic font-light tracking-wide',
   spaced: 'font-sans font-light uppercase tracking-[0.35em]',
-  arabic: 'font-arabic font-bold',
+  // Names are typed in their own case ("nidmi", "SkinDust"); these styles never change it.
+  lower: 'font-sans font-semibold tracking-[-0.03em]',
+  light: 'font-display font-light tracking-[0.04em]',
 }
 
 function Wordmark({ brand }: { brand: Brand }) {
   return (
     <li
-      lang={brand.lang}
-      dir={brand.lang === 'ar' ? 'rtl' : undefined}
       className={`whitespace-nowrap px-10 text-3xl motion-reduce:px-5 md:motion-reduce:px-8 text-bone/55 transition-colors duration-300 hover:text-bone md:px-16 md:text-5xl ${styleClass[brand.style]}`}
     >
       {brand.name}
@@ -34,7 +34,7 @@ function Wordmark({ brand }: { brand: Brand }) {
 
 export function Brands() {
   const ref = useRef<HTMLElement>(null)
-  // Fetch the brand fonts (serif + Arabic) only when the strip is about to scroll into view.
+  // Fetch the serif brand font only when the strip is about to scroll into view.
   useEffect(() => {
     const el = ref.current
     if (!el) return
