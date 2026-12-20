@@ -63,7 +63,7 @@ export function Brands() {
         <Marquee
           duration={30}
           controlLabel="brand names"
-          trackClassName="[mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+          fadeFrom="from-ink"
           staticClassName="shell justify-center [&>ul]:gap-y-6 md:[&>ul]:gap-y-10"
         >
           <ul className="flex items-center">
